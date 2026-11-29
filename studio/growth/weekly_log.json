@@ -1,5 +1,206 @@
 [
   {
+    "week_start": "2026-11-23",
+    "week_end": "2026-11-29",
+    "reported_at": "2026-11-30T08:55+09:00",
+    "source": "Metricool blogId 7607527 (Python 집계, 게시 시각 UTC→KST 변환, 11/30 08:45 수집)",
+    "core": {
+      "reels": 15,
+      "reels_planned": 15,
+      "avg_saves_per_reel": 0.2,
+      "saves_total": 3,
+      "prev_avg_saves_per_reel": 0.053,
+      "prev_note": "전주 값은 11/30 기준으로 다시 집계(19편 저장 1)",
+      "followers_end": 92,
+      "followers_end_note": "11/28 기준(11/29 값 미집계)",
+      "followers_net": 1,
+      "prev_followers_net": 1,
+      "account_reach": 1767,
+      "prev_account_reach": 4292,
+      "reel_views": 1801,
+      "prev_reel_views": 4265,
+      "avg_reach_per_reel": 112.3,
+      "prev_avg_reach_per_reel": 211.8,
+      "median_reach_per_reel": 112,
+      "prev_median_reach_per_reel": 116,
+      "save_rate_pct": 0.178,
+      "prev_save_rate_pct": 0.025,
+      "share_rate_pct": 0.0,
+      "prev_share_rate_pct": 0.0,
+      "view_rate_3s_pct": 31.9,
+      "prev_view_rate_3s_pct": 33.5,
+      "avg_watch_sec": 3.95,
+      "prev_avg_watch_sec": 3.67,
+      "follows_per_post": "릴스별 팔로우 데이터 없음(Metricool 미제공)",
+      "reach_range": "15편 모두 도달 103~122"
+    },
+    "series": {
+      "trend": {
+        "n": 10,
+        "avg_saves": 0.1,
+        "avg_views": 119.7,
+        "save_rate_pct": 0.089,
+        "vr3s": 34.3,
+        "awt": 3.88
+      },
+      "celeb": {
+        "n": 5,
+        "avg_saves": 0.4,
+        "avg_views": 120.8,
+        "save_rate_pct": 0.358,
+        "vr3s": 27.1,
+        "awt": 4.09
+      }
+    },
+    "pillars": {
+      "1_celeb": {
+        "n": 5,
+        "avg_saves": 0.4,
+        "vr3s": 27.1
+      },
+      "2_situation_body": {
+        "n": 7,
+        "avg_saves": 0.14,
+        "vr3s": 39.7
+      },
+      "3_kkuankku": {
+        "n": 3,
+        "avg_saves": 0.0,
+        "vr3s": 21.9
+      },
+      "4_hotdeal": {
+        "n": 0
+      }
+    },
+    "slots": {
+      "08:30(11/23~25)": {
+        "n": 3,
+        "avg_saves": 0.0,
+        "vr3s": 36.1
+      },
+      "11:30(11/23~25)": {
+        "n": 3,
+        "avg_saves": 0.0,
+        "vr3s": 28.1
+      },
+      "10:00(11/26~)": {
+        "n": 4,
+        "avg_saves": 0.25,
+        "vr3s": 37.8
+      },
+      "18:00": {
+        "n": 5,
+        "avg_saves": 0.4,
+        "vr3s": 27.1
+      }
+    },
+    "top3": [
+      {
+        "title": "쿨톤 겨울 니트 색 공식",
+        "at": "11/29 10:03",
+        "views": 119,
+        "saves": 1,
+        "vr3s": 32.1,
+        "url": "https://www.instagram.com/reel/DgTmqM3PNJm/"
+      },
+      {
+        "title": "셀럽 #51 에스쿱스 블랙 코트",
+        "at": "11/24 18:07",
+        "views": 123,
+        "saves": 1,
+        "vr3s": 26.2,
+        "url": "https://www.instagram.com/reel/DgHmCsdRiAs/"
+      },
+      {
+        "title": "셀럽 #53 변우석 검정 니트",
+        "at": "11/26 18:08",
+        "views": 115,
+        "saves": 1,
+        "vr3s": 19.6,
+        "url": "https://www.instagram.com/reel/DgMvejZtiZF/"
+      }
+    ],
+    "bottom3": [
+      {
+        "title": "니트 베스트 1벌 출근룩 4가지",
+        "at": "11/27 10:03",
+        "views": 109,
+        "vr3s": 20.4
+      },
+      {
+        "title": "그레이+버건디 출근룩 3벌",
+        "at": "11/23 11:31",
+        "views": 122,
+        "vr3s": 22.3
+      },
+      {
+        "title": "카디건 1벌 출근룩 4일",
+        "at": "11/24 11:31",
+        "views": 117,
+        "vr3s": 23.1
+      }
+    ],
+    "last_experiment": {
+      "name": "공식 카드 실제 제품 연결 (11/25~12/1 제작분)",
+      "result": "중간 점검: 아직 목표 미달(데이터 부족)",
+      "detail": "적용 6편 저장 1(편당 0.17, 목표 0.3+, 기준 0.10). 적용 전 이번 주 Trend 4편 0. 실제 상품 3개+가격을 모두 붙인 11/29 쿨톤 편만 저장 1, 검색어만 남긴 4편은 0. 3초 시청 37.3% vs 적용 전 29.9%. 최종 판정 12/7"
+    },
+    "experiment_proposal": {
+      "team": "celeb",
+      "hypothesis": "셀럽 캡션 🛒 줄을 검색어 대신 실제 판매 상품(플랫폼·가격·기준일)으로 바꾸면 저장 수가 오른다",
+      "change": "셀럽 스냅 캡션의 '찾는 법/검색어' 줄을 실제 판매 상품 2~3개(상품 페이지에서 직접 확인한 플랫폼·가격·기준일)로. 이미지·디자인·훅·시간은 그대로, 12/1~12/6 평일 5편",
+      "metric": "셀럽 편당 저장 (직전 2주 12편 저장 3 = 0.25) → 0.5+, 보조 저장률",
+      "evidence": "이번 주 Trend에서 실제 상품 3개+가격을 붙인 1편만 저장(검색어 4편 0), 11/16 주 유일한 저장도 실착 브랜드를 적은 셀럽 #43. 셀럽 캡션은 이번 주 5편 모두 검색어·미확인(표본 작아 추정)"
+    },
+    "time_change": "유지 — 개편 직후 2주 유지 규칙(11/30·12/7). Metricool 최적 시간도 인스타 매일 10시 최고·평일 18시 2위, 틱톡 10·12·18시, 유튜브 16시로 현재 슬롯과 일치",
+    "revamp_effect": {
+      "compare": "개편 후 11/26~29 인스타 6편 vs 개편 전 11/16~22 19편",
+      "avg_saves_per_post": [
+        0.053,
+        0.333
+      ],
+      "followers_net": "개편 전 주 +1 / 개편 후 11/26~28 +1(91→92)",
+      "avg_reach_per_post": [
+        211.8,
+        111.2
+      ],
+      "median_reach_per_post": [
+        116,
+        112.5
+      ],
+      "verdict": "저장↑·팔로워 동일·평균 도달↓(-47%, 전주 1,000회대 히트 2편 부재 영향, 중앙값은 -3%) → 되돌림 제안 안 함, 12/7 최종 판정",
+      "note": "유튜브 쇼츠 편당 조회 610→55로 급감(11/27~29 데이터 미집계)"
+    },
+    "exposure_check": {
+      "exposure_shrink_signal": false,
+      "note": "팔로워 순증 +1로 전주와 같아 규칙상 신호 아님. 다만 15편 모두 도달 103~122로 비팔로워 노출이 거의 없음 → 계정 상태 확인 요청"
+    },
+    "monetization": {
+      "stage": 1,
+      "followers": 92,
+      "to_next": 4908,
+      "avg_net_recent_4w": "-1, -3, +1, +1 (평균 -0.5)",
+      "eta": "현재 추세로는 도달 불가"
+    },
+    "tiktok": {
+      "videos": 9,
+      "views": 1628,
+      "prev_videos": 9,
+      "prev_views": 3352,
+      "followers": "1→4 (+3)",
+      "post_revamp": "11/26~29 4편 모두 61~73초, 편당 171회"
+    },
+    "youtube": {
+      "videos_with_data": 6,
+      "views": 328,
+      "prev_videos": 10,
+      "prev_views": 6104,
+      "subscribers": "6→6",
+      "note": "11/27~29 영상 데이터 미집계"
+    },
+    "status_board": "상황판 아티팩트 쓰기 실패(접근 불가) — 기록 생략"
+  },
+  {
     "week_start": "2026-11-16",
     "week_end": "2026-11-22",
     "reported_at": "2026-11-23T08:55+09:00",
