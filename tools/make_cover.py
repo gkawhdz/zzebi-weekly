@@ -69,6 +69,8 @@ def main():
     hero_img = img_uri(os.path.join(D, 'img', hero['img']), 1080, 88)
     feat_img = img_uri(os.path.join(D, 'img', F['img']), 1080, 86)
     n_look = len(order)
+    # 2026-11-30: 표지 '절약 스티커' — 3장 가격 비교 아이템의 위·아래 가격 차이를 표지에서 미리 보여 줌(잡지 표지의 원형 딱지)
+    save_pct = round((lux['won'] - val['won']) / lux['won'] * 100) if lux is not val and lux['won'] > val['won'] else 0
 
     css = f'''
 @font-face{{font-family:Bod;src:url({font_uri('bodoni-moda-latin-900-normal.woff2')});font-weight:900}}
@@ -99,6 +101,10 @@ body{{background:#222;word-break:keep-all}}
 .pill{{display:inline-flex;align-items:center;gap:14px;background:#007C7C;color:#fff;border-radius:999px;padding:20px 34px;font-size:32px;font-weight:900}}
 .c1 .bar{{display:flex;align-items:flex-end;gap:3px;height:62px}}
 .c1 .bar i{{display:block;background:#fff;height:100%}}
+.c1 .stk{{position:absolute;right:52px;top:420px;width:196px;height:196px;border-radius:50%;background:#F5F1EA;color:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(-8deg);box-shadow:0 6px 24px rgba(0,0,0,.28);border:3px solid #007A7A}}
+.c1 .stk small{{font:700 17px Inter,sans-serif;letter-spacing:.18em;color:#007A7A}}
+.c1 .stk b{{font:900 64px/1 Bod,serif;letter-spacing:-.02em;margin:4px 0 2px}}
+.c1 .stk span{{font-size:19px;font-weight:800;line-height:1.25;max-width:150px}}
 .c1 .ai{{position:absolute;right:56px;top:362px;color:#fff;font-size:18px;opacity:.85}}
 /* common page */
 .hd{{position:absolute;left:64px;right:64px;top:56px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #141414;padding-bottom:18px}}
@@ -167,6 +173,7 @@ body{{background:#222;word-break:keep-all}}
 <div class="mast">ZZEBI<em>.</em>ST</div>
 <div class="per"><b>WEEKLY</b>{esc(per_en)}</div>
 <div class="ai">AI 재현 이미지</div>
+{f'<div class="stk"><small>SAVE UP TO</small><b>-{save_pct}%</b><span>{esc(core["h"])}</span></div>' if save_pct >= 15 else ''}
 <div class="lines"><div class="kick">The Celeb Edit</div><div class="hl">셀럽 {n_look}룩,<br>{hl}</div></div>
 <div class="cl"><small>INSIDE</small><span>{inside1}</span><span>{rk_shops} 랭킹</span><span>핫딜 TOP 10 · 크림 신발</span></div>
 <div class="bot"><span class="pill">{pill}</span><span class="bar">{bars}</span></div></section>'''

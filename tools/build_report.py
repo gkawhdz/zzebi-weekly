@@ -160,6 +160,20 @@ def render_look(L, n, T, data_dir, eager):
             if p.get('match'): h.append(f'        <span class="mt" title="{esc(str(p["match"]))}/5">{T("사진 일치")} {esc(str(p["match"]))}/5</span>')
             h.append(f'        {price(p, T)}' + (f'<span class="ovs">{T(p["ovs"])}</span>' if p.get('ovs') else '') + '</a>')
         h.append('    </div>')
+        # v3.6: 가격 사다리 — 찾은 칸이 2개 이상이면 가격 위치를 한 줄 막대로, 가장 싼 칸과의 차이를 보여 줌
+        tp = [(k, int(c['tiers'][k].get('won') or 0)) for k in ('lux', 'mid', 'value') if c['tiers'].get(k)]
+        tp = [(k, w) for k, w in tp if w > 0]
+        if len(tp) >= 2:
+            mx = max(w for _, w in tp); mn = min(w for _, w in tp)
+            pos, dl = [], []
+            for k, w in tp:
+                x = max(2, min(98, round(w / mx * 100)))
+                up = any(abs(x - q) < 16 for q in pos); pos.append(x)
+                dl.append(f'<i class="pl-d pl-{k}{" up" if up else ""}" style="left:{x}%"><b>{T(TIER_TAG[k])}</b></i>')
+            dots = ''.join(dl)
+            h.append(f'    <div class="pladder"><div class="pl-top"><span class="pl-h">{T("가격 사다리")}</span>'
+                     f'<span class="pl-s">{T("최대 절약")} <span class="won" data-won="{mx - mn}" data-ap="0" data-fr="0">{esc(won_ko(mx - mn))}</span>'
+                     f' <em>(-{round((mx - mn) / mx * 100)}%)</em></span></div><div class="pl-tr">{dots}</div></div>')
     if L.get('with'):
         h.append('    <div class="with">')
         for w in L['with']:
@@ -202,6 +216,19 @@ LANG_UI = '''<div class="lang" role="group" aria-label="Language">
 LOGO = '''<svg class="logo-mark" viewBox="20 0 580 360" aria-hidden="true"><path d="M310 150 L40 300 c-22 12-14 40 10 40 h520 c24 0 32-28 10-40 L310 150" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M310 70 c0-34 26-50 46-50 s44 18 44 44 c0 30-26 38-44 52 L310 150" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M310 150 Q296 186 306 214" fill="none" stroke="currentColor" stroke-width="7"/><g transform="rotate(-10 310 262)"><path d="M246 214 h104 l36 34 v70 h-176 v-70 Z" fill="#00A8A8"/><circle cx="310" cy="240" r="11" fill="var(--bg)"/></g></svg>'''
 
 EXTRA_CSS = '''
+.pladder{margin:8px 0 14px;padding:10px 12px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.pl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pl-h{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--brand-ink)}
+.pl-s{font-size:13px;font-weight:800;color:var(--ink)}
+.pl-s em{font-style:normal;font-weight:700;color:var(--brand-ink)}
+.pl-tr{position:relative;height:30px;margin:22px 6px 0;background:linear-gradient(90deg,#007A7A 0,#007A7A 2px,transparent 2px) 0 9px/100% 4px no-repeat}
+.pl-tr::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:4px;background:linear-gradient(90deg,#00A8A8,#007A7A);opacity:.35}
+.pl-d{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#007A7A;border:2px solid var(--surface);box-sizing:border-box}
+.pl-d.pl-lux{background:var(--ink)}
+.pl-d b{font-style:normal;position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.pl-d.up b{top:-17px}
+.pl-d[style*="left:9"] b,.pl-d[style*="left:100"] b{left:auto;right:-2px;transform:none}
+.pl-d[style*="left:2%"] b,.pl-d[style*="left:3%"] b{left:-2px;transform:none}
 .imap{margin:12px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .imap-h{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--brand-ink)}
 .imap-h span{font-weight:500;letter-spacing:0;color:var(--ink);opacity:.7;margin-left:4px}
@@ -218,7 +245,7 @@ EXTRA_CSS = '''
 .jump-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .jump-c{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0 0 8px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;overflow:hidden;min-width:0}
 .jump-c img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--line)}
-.jump-n{position:absolute;top:6px;left:6px;padding:1px 6px;border-radius:6px;background:#00A8A8;color:#fff;font-size:11px;font-weight:800;line-height:1.5}
+.jump-n{position:absolute;top:6px;left:6px;padding:1px 6px;border-radius:6px;background:#007A7A;color:#fff;font-size:11px;font-weight:800;line-height:1.5}
 .jump-t{padding:0 8px;font-size:12.5px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 .jump-k{padding:0 8px;font-size:11px;color:var(--ink);opacity:.75}
 .jump-c:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
@@ -243,8 +270,8 @@ EXTRA_CSS = '''
 html[lang="zh-CN"] body{word-break:normal;line-break:strict;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",var(--body)}
 @media (max-width:460px){.brandbar{flex-wrap:wrap}.adtag{display:none}}
 /* v3.2 · 팔로우 CTA 버튼 (2026-11-04 본사 규칙) */
-.follow-cta{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 2px;padding:13px 16px;border-radius:999px;background:var(--brand);color:#fff;font-weight:800;font-size:15px;text-decoration:none;letter-spacing:-.01em;box-shadow:0 2px 10px rgba(0,168,168,.25)}
-.follow-cta:hover{background:var(--brand-strong)}
+.follow-cta{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 2px;padding:13px 16px;border-radius:999px;background:#007A7A;color:#fff;font-weight:800;font-size:15px;text-decoration:none;letter-spacing:-.01em;box-shadow:0 2px 10px rgba(0,168,168,.25)}
+.follow-cta:hover{background:#006666}
 .follow-cta::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;opacity:.9}
 .follow-cta:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
 .tabs{position:sticky}.tabs::after{content:"";position:absolute;top:0;right:0;bottom:1px;width:36px;pointer-events:none;background:linear-gradient(to right,transparent,var(--bg))}
