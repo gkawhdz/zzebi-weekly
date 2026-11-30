@@ -1,5 +1,6 @@
 // 잡힌 말이 쾅! 하고 조각나며 부서지는 연출
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { sfx } from './sound';
 import { spriteURL, type Side, type PieceKind } from './sprites';
 
 // 3x3 격자를 살짝 비튼 유리 조각 모양 (퍼센트 좌표)
@@ -32,6 +33,9 @@ export default function Shatter({ kind, side, x, y, s }: { kind: PieceKind; side
   const url = spriteURL(kind, side);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    // 빡! 뽀르르르 — 큰 말일수록 묵직하게, 작은 말일수록 가볍게
+    const rate = { p: 1.12, n: 1.02, b: 1.02, r: 0.92, q: 0.9, k: 0.85 }[kind] * (0.97 + Math.random() * 0.06);
+    sfx('crash', 0.95, rate);
     // 부딪히는 순간 체스판이 쿵 흔들려요
     const b = ref.current?.parentElement;
     b?.animate?.(
@@ -44,7 +48,7 @@ export default function Shatter({ kind, side, x, y, s }: { kind: PieceKind; side
       ],
       { duration: 240, easing: 'ease-out' },
     );
-  }, []);
+  }, [kind]);
   return (
     <div ref={ref} className="shatter" style={{ left: x * s, top: y * s, width: s, height: s }}>
       <i className="sh-flash" />

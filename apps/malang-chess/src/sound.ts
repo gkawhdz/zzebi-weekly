@@ -2,6 +2,7 @@
 import bgmUrl from './sounds/bgm.mp3';
 import moveUrl from './sounds/move.mp3';
 import popUrl from './sounds/pop.mp3';
+import crashUrl from './sounds/crash.mp3';
 
 let bgm: HTMLAudioElement | null = null;
 let bgmOn = true; // 저장된 설정
@@ -11,7 +12,7 @@ let unlocked = false;
 
 let ctx: AudioContext | null = null;
 const buffers: Record<string, AudioBuffer> = {};
-const fallback: Record<string, string> = { move: moveUrl, pop: popUrl };
+const fallback: Record<string, string> = { move: moveUrl, pop: popUrl, crash: crashUrl };
 
 function getCtx() {
   if (!ctx) {
@@ -60,6 +61,7 @@ export function initSound(on: boolean) {
     c?.resume().catch(() => {});
     load('move', moveUrl);
     load('pop', popUrl);
+    load('crash', crashUrl);
     sync();
   };
   window.addEventListener('pointerdown', unlock, { capture: true });
@@ -86,7 +88,7 @@ export function pauseForAd(p: boolean) {
   sync();
 }
 
-export function sfx(name: 'move' | 'pop', vol = 0.8) {
+export function sfx(name: 'move' | 'pop' | 'crash', vol = 0.8, rate = 1) {
   if (paused) return;
   const c = getCtx();
   const buf = buffers[name];
@@ -95,6 +97,7 @@ export function sfx(name: 'move' | 'pop', vol = 0.8) {
     const g = c.createGain();
     g.gain.value = vol;
     src.buffer = buf;
+    src.playbackRate.value = rate;
     src.connect(g).connect(c.destination);
     src.start();
     return;
@@ -102,6 +105,7 @@ export function sfx(name: 'move' | 'pop', vol = 0.8) {
   try {
     const a = new Audio(fallback[name]);
     a.volume = vol;
+    a.playbackRate = rate;
     a.play().catch(() => {});
   } catch {
     /* 소리 없이 진행 */
