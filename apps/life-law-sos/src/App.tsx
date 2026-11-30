@@ -380,7 +380,7 @@ function GuidePage({
             {done}/{g.now.length}
           </span>
         </div>
-        <p className="hint">👆 끝낸 일은 <b>눌러서 체크</b>해 두세요</p>
+        <p className="hint">👇 끝낸 일은 <b>눌러서 체크</b>해 두세요</p>
         <ol className="steps">
           {g.now.map((s, i) => (
             <li key={i} className={checks.includes(i) ? 'done' : ''} onClick={() => onCheck(i)}>
