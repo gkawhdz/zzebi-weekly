@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, EMERGENCY, GROUPS, GUIDES, SYNONYMS, type Guide, type Help } from './data';
 import { pickQuiz, tier, type Q } from './quiz';
 import { readIncoming, shareGuide, shareQuiz } from './share';
-import { LANGS, catDesc, catName, getLang, grpDesc, grpName, guideTitleIn, helpName, lg, setLang, t, type Lang } from './i18n';
+import { LANGS, catDesc, langLabel, catName, getLang, grpDesc, grpName, guideTitleIn, helpName, lg, setLang, t, type Lang } from './i18n';
 import logo from './icons/logo.webp';
 
 const ICONS = import.meta.glob('./icons/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
@@ -516,7 +516,7 @@ function GuidePage({
                 void doShare(x.id);
               }}
             >
-              {x.label}
+              {langLabel(x.id)}
               <small>{guideTitleIn(x.id, g0)}</small>
             </button>
           ))}

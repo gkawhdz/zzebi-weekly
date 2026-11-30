@@ -1,5 +1,5 @@
 import type { Guide } from '../data';
-import { CAT_T, GROUP_T, HELP_T, LANGS, type Lang } from './extra';
+import { CAT_T, GROUP_T, HELP_T, LANG_IN, LANGS, type Lang } from './extra';
 import gEn from './guides.en.json';
 import gZh from './guides.zh.json';
 import gJa from './guides.ja.json';
@@ -183,4 +183,11 @@ const TIERS: Record<Lang, [string, string][]> = {
 export function tierText(level: number) {
   const [name, msg] = TIERS[cur][level];
   return { name, msg };
+}
+
+/** 언어 이름: 화면 언어로 된 이름 + 그 언어 자체 표기 (예: 영어 · English) */
+export function langLabel(target: Lang) {
+  const own = LANGS.find((x) => x.id === target)!.label;
+  const mine = LANG_IN[cur][target];
+  return mine === own ? own : `${mine} · ${own}`;
 }

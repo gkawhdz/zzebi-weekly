@@ -93,3 +93,11 @@ export const HELP_T: Record<string, L3> = {
   '외국인종합안내센터 (다국어)': { en: 'Immigration Contact Center (multilingual)', zh: '外国人综合咨询中心（多语种）', ja: '外国人総合案内センター（多言語）' },
   '관광통역안내 (24시간 다국어)': { en: 'Korea Travel Helpline (24h, multilingual)', zh: '旅游翻译咨询（24小时多语种）', ja: '観光通訳案内（24時間・多言語）' },
 };
+
+/** 지금 화면 언어로 부른 각 언어 이름 (예: 한국어 화면 → 영어) */
+export const LANG_IN: Record<Lang, Record<Lang, string>> = {
+  ko: { ko: '한국어', en: '영어', zh: '중국어', ja: '일본어' },
+  en: { ko: 'Korean', en: 'English', zh: 'Chinese', ja: 'Japanese' },
+  zh: { ko: '韩语', en: '英语', zh: '中文', ja: '日语' },
+  ja: { ko: '韓国語', en: '英語', zh: '中国語', ja: '日本語' },
+};
