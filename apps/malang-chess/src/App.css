@@ -282,3 +282,44 @@ button { font-family: inherit; }
 .play-actions .btn { font-size: 14px; padding: 12px 8px; }
 .choice-row .choice b { font-size: 14px; }
 .turn { font-size: 13px; }
+
+/* ===== 3차: 글씨 키우기 + 메인 간격 ===== */
+html { font-size: 17px; }
+.small { font-size: 14.5px; }
+.bubble p { font-size: 15.5px; line-height: 1.6; }
+.bubble small { font-size: 12.5px; }
+.sp-row { font-size: 16.5px; }
+.sp-sub { font-size: 14px; }
+.ribbon { font-size: 16px; }
+.hearts img { width: 26px; height: 26px; }
+.art-tile b { font-size: 17.5px; }
+.art-tile small { font-size: 13.5px; }
+.menu2 .art-tile b { font-size: 18.5px; }
+.menu2 .art-tile small { font-size: 14px; }
+.art-btn { font-size: 20px; }
+.art-btn.big { font-size: 22px; }
+.title { font-size: 27px; }
+.play-title { font-size: 22px; }
+.turn { font-size: 15px; }
+.status-line { font-size: 17px; }
+.play-actions .btn { font-size: 16px; }
+.btn { font-size: 17px; }
+.choice-row .choice, .choice-row .choice b { font-size: 16px; }
+.choice small { font-size: 13.5px; }
+.tut-card h2 { font-size: 22px; }
+.tut-card p { font-size: 16px; }
+.lv { font-size: 18px; }
+.lv-section h3 { font-size: 18px; }
+.lv-section h3 small { font-size: 13.5px; }
+.clear-card h2 { font-size: 26px; }
+.coord { font-size: 10px; }
+
+/* 메인 화면 위아래 간격 */
+.home .pet { margin-top: 10px; }
+.home .status-panel { margin-top: 22px; }
+.home .menu3 { margin-top: 26px; column-gap: 10px; }
+.home .art-tile .lbl { margin-top: 10px; }
+.menu2 { row-gap: 22px; }
+.sp-sub { color: #6b4a3a; font-weight: 700; }
+.bubble small { color: #7a5a46; }
+.small, .choice small { color: #6b4a3a; }
