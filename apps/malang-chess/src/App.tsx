@@ -67,7 +67,7 @@ export default function App() {
     // 메뉴·버튼을 누를 때 '뽁' 소리 (체스판 칸은 말 소리가 따로 나요)
     const onTap = (e: Event) => {
       const t = e.target as HTMLElement | null;
-      if (!t || t.closest('.board, .mute-btn')) return;
+      if (!t || t.closest('.board')) return;
       if (t.closest('button, a, .art-tile, [role="button"]')) sfx('pop', 0.7);
     };
     document.addEventListener('click', onTap, true);
@@ -122,11 +122,12 @@ export default function App() {
   useEffect(() => {
     setBgmScene(['home', 'puzzle', 'levels', 'vsSetup'].includes(view.name));
   }, [view.name]);
-  const toggleBgm = () => {
-    const on = !(save.bgm ?? true);
+  const [musicMenu, setMusicMenu] = useState(false);
+  useEffect(() => setMusicMenu(false), [view.name]);
+  const setBgm = (on: boolean) => {
     setBgmOn(on);
     patch((s) => ({ ...s, bgm: on }));
-    if (on) sfx('pop', 0.7);
+    setTimeout(() => setMusicMenu(false), 180);
   };
 
   const screen = renderView();
@@ -136,9 +137,29 @@ export default function App() {
       {view.name !== 'home' && <BackButton />}
       {showHud && <HintHud n={save.hints ?? 0} />}
       {view.name === 'home' && (
-        <button className="mute-btn" onClick={toggleBgm} aria-label={(save.bgm ?? true) ? '배경음 끄기' : '배경음 켜기'}>
-          <img src={(save.bgm ?? true) ? art.mus_on : art.mus_off} alt="" />
-        </button>
+        <>
+          <button className="mute-btn" onClick={() => setMusicMenu((o) => !o)} aria-label="배경음 설정" aria-expanded={musicMenu}>
+            <img src={(save.bgm ?? true) ? art.mus_on : art.mus_off} alt="" />
+          </button>
+          {musicMenu && (
+            <>
+              <div className="music-dim" onClick={() => setMusicMenu(false)} />
+              <div className="music-menu" role="menu">
+                <p className="mm-title">배경음</p>
+                <button role="menuitemradio" aria-checked={save.bgm ?? true} className={(save.bgm ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setBgm(true)}>
+                  <img src={art.mus_on} alt="" />
+                  <b>켜기</b>
+                  {(save.bgm ?? true) && <i className="mm-check">✔</i>}
+                </button>
+                <button role="menuitemradio" aria-checked={!(save.bgm ?? true)} className={!(save.bgm ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setBgm(false)}>
+                  <img src={art.mus_off} alt="" />
+                  <b>끄기</b>
+                  {!(save.bgm ?? true) && <i className="mm-check">✔</i>}
+                </button>
+              </div>
+            </>
+          )}
+        </>
       )}
       {screen}
     </>
