@@ -20,6 +20,8 @@ import { VsGame, VsSetup } from './Vs';
 import type { Difficulty } from './engine';
 import { STAGE_TALK, TIPS } from './tips';
 import { BossBar, BossDown, BossIntro } from './Boss';
+import { codeFor, parseChallenge, readIncomingChallenge, saveCard, sendChallenge, type Challenge } from './share';
+import { makeBragCard } from './card';
 import { initSound, setBgmOn, setBgmScene, sfx } from './sound';
 import { attachBottomBanner, bannerSupported, preloadReward, showReward } from './ads';
 import { getOperationalEnvironment } from '@apps-in-toss/web-framework';
@@ -51,12 +53,14 @@ type View =
   | { name: 'daily' }
   | { name: 'vsSetup' }
   | { name: 'vs'; diff: Difficulty; side: Side; n: number }
-  | { name: 'tutorial' };
+  | { name: 'tutorial' }
+  | { name: 'challenge'; code: string };
 
 export default function App() {
   const [save, setSave] = useState<Save>(EMPTY);
   const [view, setViewState] = useState<View>({ name: 'home' });
   const [loaded, setLoaded] = useState(false);
+  const [invite, setInvite] = useState<Challenge | null>(() => readIncomingChallenge());
 
   useEffect(() => {
     initSound(true);
@@ -132,11 +136,37 @@ export default function App() {
   };
 
   const screen = renderView();
-  const showHud = ['home', 'puzzle', 'levels', 'play', 'daily'].includes(view.name);
+  const showHud = ['home', 'puzzle', 'levels', 'play', 'daily', 'challenge'].includes(view.name);
   return (
     <>
       {view.name !== 'home' && <BackButton />}
-      {showHud && <HintHud n={save.hints ?? 0} compact={view.name === 'play' || view.name === 'daily'} />}
+      {invite && loaded && (
+        <div className="overlay invite-overlay">
+          <div className="clear-card invite-card">
+            <img className="inv-devil" src={art.devil} alt="" />
+            <h2>도전장이 도착했어요!</h2>
+            <p className="small">
+              친구가 <b>{invite.label}</b> 퍼즐을 보냈어요.
+              <br />
+              너도 풀 수 있어? 😏
+            </p>
+            <button
+              className="art-btn big"
+              onClick={() => {
+                const code = invite.code;
+                setInvite(null);
+                go({ name: 'challenge', code });
+              }}
+            >
+              도전 받기!
+            </button>
+            <button className="btn soft" onClick={() => setInvite(null)}>
+              나중에 할게요
+            </button>
+          </div>
+        </div>
+      )}
+      {showHud && <HintHud n={save.hints ?? 0} compact={view.name === 'play' || view.name === 'daily' || view.name === 'challenge'} />}
       {view.name === 'home' && (
         <>
           <button className="mute-btn" onClick={() => setMusicMenu((o) => !o)} aria-label="배경음 설정" aria-expanded={musicMenu}>
@@ -195,6 +225,25 @@ export default function App() {
         }}
       />
     );
+  if (view.name === 'challenge') {
+    const ch = parseChallenge(view.code);
+    if (ch)
+      return (
+        <Play
+          key={`c${view.code}`}
+          title={`도전장 · ${ch.label}`}
+          boss={!!ch.lv && isBoss(ch.lv)}
+          lv={ch.lv}
+          puzzle={ch.puzzle}
+          // 도전장 퍼즐은 내 레벨 진행에는 영향을 주지 않아요 (말랑도·판 수만 올라요)
+          onClear={() => update((s) => s)}
+          clearText="도전 성공! 💪"
+          save={save}
+          onUseHint={spendHint}
+          challenge
+        />
+      );
+  }
   if (view.name === 'levels') return <Levels save={save} onPick={(lv) => go({ name: 'play', lv })} />;
   if (view.name === 'play')
     return (
@@ -466,6 +515,7 @@ function Play(p: {
   save: Save;
   onUseHint: () => void;
   lv?: number;
+  challenge?: boolean;
 }) {
   const [side, setSide] = useState<Side>('w');
   const [status, setStatus] = useState('intro');
@@ -536,6 +586,41 @@ function Play(p: {
     }
     // 끝까지 봤거나, 광고를 불러올 수 없을 때는 힌트를 그냥 줘요
     setHint((h) => Math.min(2, h + 1));
+  };
+
+  // ===== 자랑 카드 · 도전장 =====
+  const [brag, setBrag] = useState<string | null>(null);
+  const [shareMsg, setShareMsg] = useState('');
+  const flash = (m: string) => {
+    setShareMsg(m);
+    setTimeout(() => setShareMsg(''), 2600);
+  };
+  const label = p.lv ? `레벨 ${p.lv}` : '오늘의 퍼즐';
+  const openBrag = async () => {
+    setBrag('loading');
+    try {
+      const url = await makeBragCard({
+        puzzle: p.puzzle,
+        headline: p.challenge ? `도전장 ${label} 성공!` : `${label} 클리어!`,
+        cleared: p.save.cleared,
+        totalClears: p.save.totalClears,
+        streak: p.save.streak,
+      });
+      setBrag(url);
+    } catch {
+      setBrag(null);
+      flash('카드를 만들지 못했어요. 다시 눌러 주세요');
+    }
+  };
+  const doSave = async () => {
+    if (!brag || brag === 'loading') return;
+    const r = await saveCard(brag);
+    flash(r === 'saved' ? '사진첩에 저장했어요! 인스타에 자랑해요 📸' : r === 'downloaded' ? '이미지를 내려받았어요 📸' : r === 'shared' ? '공유 창을 열었어요' : '저장하지 못했어요. 화면을 길게 눌러 저장해 보세요');
+  };
+  const dare = async () => {
+    const r = await sendChallenge(codeFor(p.puzzle, p.lv), label);
+    if (r === 'copied') flash('도전장 링크를 복사했어요! 친구에게 붙여 넣어요');
+    else if (r === 'fail') flash('도전장을 보내지 못했어요');
   };
 
   return (
@@ -636,6 +721,19 @@ function Play(p: {
                 </span>
               </div>
             )}
+            <div className="share-row">
+              <button className="share-btn brag" onClick={openBrag}>
+                <span className="sb-ic">📸</span>
+                <b>자랑 카드</b>
+                <small>인스타에 올리기</small>
+              </button>
+              <button className="share-btn dare" onClick={dare}>
+                <span className="sb-ic">⚔️</span>
+                <b>도전장 보내기</b>
+                <small>친구도 풀 수 있을까?</small>
+              </button>
+            </div>
+            {shareMsg && <p className="share-msg">{shareMsg}</p>}
             {p.next ? (
               <button className="art-btn big" onClick={p.next}>
                 다음 레벨 도전
@@ -644,6 +742,22 @@ function Play(p: {
             <button className="btn soft" onClick={() => history.back()}>
               {p.next ? '잠깐 쉬기' : '돌아가기'}
             </button>
+          </div>
+        </div>
+      )}
+      {brag && (
+        <div className="overlay brag-overlay" onClick={() => setBrag(null)}>
+          <div className="brag-box" onClick={(e) => e.stopPropagation()}>
+            {brag === 'loading' ? <p className="brag-loading">자랑 카드 그리는 중… 🎨</p> : <img className="brag-img" src={brag} alt="자랑 카드" />}
+            <div className="brag-actions">
+              <button className="art-btn" disabled={brag === 'loading'} onClick={doSave}>
+                사진첩에 저장
+              </button>
+              <button className="btn soft" onClick={() => setBrag(null)}>
+                닫기
+              </button>
+            </div>
+            {shareMsg && <p className="share-msg">{shareMsg}</p>}
           </div>
         </div>
       )}

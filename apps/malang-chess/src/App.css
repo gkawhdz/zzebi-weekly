@@ -533,3 +533,24 @@ html { font-size: 17px; }
 .boss-tag-ic { width: 34px; height: 34px; filter: drop-shadow(0 2px 0 rgba(80,10,10,.5)); animation: bb-idle 1.2s ease-in-out infinite alternate; }
 .play .play-head { padding-left: 0; padding-right: 0; }
 .play .play-title { padding: 0 96px 0 56px; min-height: 50px; }
+
+/* ===== 자랑 카드 · 도전장 ===== */
+.share-row { display: flex; gap: 8px; width: 100%; margin: 12px 0 6px; }
+.share-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px 9px; border-radius: 14px; border: 3px solid; font-family: inherit; cursor: pointer; }
+.share-btn .sb-ic { font-size: 24px; line-height: 1.1; }
+.share-btn b { font-size: 15px; }
+.share-btn small { font-size: 11.5px; opacity: .85; }
+.share-btn.brag { background: linear-gradient(#ffe3f0, #ffc6de); border-color: #e0679a; color: #8a2552; box-shadow: 0 4px 0 #b84a7a; }
+.share-btn.dare { background: linear-gradient(#e3ecff, #c4d6ff); border-color: #5f7fe0; color: #24398a; box-shadow: 0 4px 0 #4560b8; }
+.share-btn:active { transform: translateY(3px); box-shadow: none; }
+.share-msg { margin: 6px 0 0; font-size: 13.5px; font-weight: 800; color: #b0503a; text-align: center; }
+.invite-overlay { z-index: 80; }
+.invite-card { animation: hudpop .6s cubic-bezier(.3,1.8,.5,1); }
+.inv-devil { width: 110px; animation: bb-idle 1.2s ease-in-out infinite alternate; filter: drop-shadow(0 6px 6px rgba(80,10,10,.35)); }
+.brag-overlay { z-index: 90; background: rgba(30,18,12,.72); }
+.brag-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(92vw, 420px); }
+.brag-img { width: 100%; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); -webkit-touch-callout: default; user-select: auto; }
+.brag-loading { color: #fff; font-weight: 800; padding: 120px 0; }
+.brag-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 80%; }
+.brag-actions .art-btn, .brag-actions .btn { width: 100%; }
+.brag-box .share-msg { color: #fff; }
