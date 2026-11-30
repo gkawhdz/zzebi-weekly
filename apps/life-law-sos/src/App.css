@@ -753,3 +753,67 @@ button {
 .ad-slot { margin-top: 18px; position: relative; }
 .ad-label { display: inline-block; margin: 0 0 6px 4px; font-size: 12px; color: var(--mute); }
 .ad-inner { min-height: 64px; border-radius: 16px; overflow: hidden; }
+
+/* ───── 2026.12 추가: 공유·핵심 보기·퀴즈 ───── */
+.g-actions { display: flex; gap: 8px; margin: 4px 0 12px; }
+.g-actions .save-btn { flex: 1; margin: 0; }
+.share-btn {
+  flex: 1; border: 1.5px solid #3182f6; background: #fff; color: #1b64da;
+  border-radius: 12px; padding: 11px 8px; font-size: 15px; font-weight: 700;
+}
+.mode { display: flex; background: #e4ddd1; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+.mode button { flex: 1; border: 0; background: transparent; padding: 10px 6px; border-radius: 9px; font-size: 15px; font-weight: 700; color: #6b665e; }
+.mode button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.now .hint.all { background: #e6f6ee; color: #12804f; border-color: #9ad8b7; }
+.reset { margin-top: 10px; width: 100%; border: 1px dashed #9bb7e6; background: transparent; color: #1b64da; border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 600; }
+.more-full { width: 100%; margin: 4px 0 14px; border: 0; border-radius: 12px; background: #2b2a28; color: #fff; padding: 14px; font-size: 15px; font-weight: 700; }
+
+.quiz-card {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+  border: 0; border-radius: 16px; padding: 16px; margin: 6px 0 18px;
+  background: linear-gradient(135deg, #3d3a8f, #6b4fd1); color: #fff; box-shadow: 0 6px 16px rgba(80,60,180,.25);
+}
+.qc-ic { font-size: 30px; }
+.qc-txt { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.qc-txt b { font-size: 18px; }
+.qc-txt small { font-size: 14px; opacity: .9; }
+.quiz-card i { font-style: normal; background: #fff; color: #4b3bb5; font-weight: 800; padding: 8px 12px; border-radius: 20px; font-size: 14px; }
+
+.quiz .dare { background: #fff4e0; border: 1.5px solid #ffc46b; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+.quiz .dare p { margin: 6px 0 0; }
+.quiz .dare em { font-style: normal; font-weight: 800; color: #e8590c; }
+.quiz-intro { background: var(--card); border-radius: 16px; padding: 20px 18px; text-align: center; }
+.qi-big { font-size: 54px; }
+.quiz-intro ul { text-align: left; padding-left: 20px; margin: 12px 0 16px; line-height: 1.8; }
+.best { color: #6b665e; font-weight: 600; }
+.primary.big { width: 100%; padding: 16px; font-size: 17px; border-radius: 14px; }
+.ghost-btn { width: 100%; margin-top: 10px; border: 0; background: transparent; color: #6b665e; font-size: 15px; font-weight: 600; padding: 12px; }
+
+.q-top { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #6b665e; margin: 6px 0 16px; }
+.q-bar { flex: 1; height: 8px; background: #e4ddd1; border-radius: 8px; overflow: hidden; }
+.q-bar i { display: block; height: 100%; background: #6b4fd1; transition: width .3s; }
+.q-text { font-size: 21px; line-height: 1.5; margin: 0 0 18px; }
+.q-opts { display: flex; flex-direction: column; gap: 10px; }
+.q-opt { text-align: left; border: 2px solid #ddd5c8; background: var(--card); border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 600; color: var(--ink); }
+.q-opt.right { border-color: #12a26a; background: #e6f6ee; }
+.q-opt.wrong { border-color: #f04452; background: #fdecee; }
+.q-opt:disabled { opacity: 1; }
+.q-exp { margin-top: 16px; border-radius: 14px; padding: 16px; }
+.q-exp.ok { background: #e6f6ee; }
+.q-exp.no { background: #fdecee; }
+.q-exp b { font-size: 18px; }
+.q-exp p { margin: 8px 0 14px; line-height: 1.7; }
+
+.result { background: var(--card); border-radius: 18px; padding: 24px 18px; text-align: center; }
+.r-emoji { font-size: 60px; }
+.r-score { margin: 4px 0; font-size: 20px; color: #6b665e; }
+.r-score b { font-size: 48px; color: #6b4fd1; }
+.result h2 { margin: 4px 0; font-size: 24px; }
+.r-msg { color: #4b4740; margin: 6px 0 16px; }
+.r-vs { font-weight: 800; background: #fff4e0; border-radius: 10px; padding: 10px; }
+.wrong { background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; border-left: 5px solid #f04452; }
+.wrong p { margin: 6px 0; }
+.wrong em { font-style: normal; font-weight: 800; color: #12804f; }
+.w-e { color: #4b4740; }
+.w-link { border: 0; background: transparent; color: #1b64da; font-weight: 700; padding: 4px 0; text-align: left; font-size: 15px; }
+.cats .cat:last-child:nth-child(odd) { grid-column: 1 / -1; }

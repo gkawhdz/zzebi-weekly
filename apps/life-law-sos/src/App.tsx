@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, EMERGENCY, GROUPS, GUIDES, UPDATED, type Guide, type Help } from './data';
+import { CATEGORIES, EMERGENCY, GROUPS, GUIDES, SYNONYMS, UPDATED, type Guide, type Help } from './data';
+import { pickQuiz, tier, type Q } from './quiz';
+import { readIncoming, shareGuide, shareQuiz } from './share';
 import logo from './icons/logo.webp';
 
 const ICONS = import.meta.glob('./icons/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
@@ -8,11 +10,13 @@ import { Device, generateHapticFeedback } from '@apps-in-toss/web-framework';
 import { attachBanner, bannerSupported } from './ads';
 import './App.css';
 
-type View = { name: 'home' } | { name: 'cat'; id: string } | { name: 'guide'; id: string } | { name: 'saved' } | { name: 'sos' } | { name: 'about' };
+type View = { name: 'home' } | { name: 'cat'; id: string } | { name: 'guide'; id: string } | { name: 'saved' } | { name: 'sos' } | { name: 'about' } | { name: 'quiz'; friend?: number };
 
 const LS_SAVED = 'lawsos.saved';
 const LS_CHECK = 'lawsos.check';
 const LS_RECENT = 'lawsos.recent';
+const LS_BRIEF = 'lawsos.brief';
+const LS_BEST = 'lawsos.quizBest';
 
 function load<T>(k: string, d: T): T {
   try {
@@ -82,8 +86,45 @@ function copy(text: string, done: (msg: string) => void) {
 const byId = new Map(GUIDES.map((g) => [g.id, g]));
 const catById = new Map(CATEGORIES.map((c) => [c.id, c]));
 
+const TEXT = new Map(
+  GUIDES.map((g) => [g.id, (g.title + g.summary + (g.keywords ?? '') + catById.get(g.cat)!.name).replace(/\s+/g, '').toLowerCase()]),
+);
+
+/** 말끝(을/를/했어요…)을 덜어 낸 후보와 동의어까지 넓혀서 찾아요 */
+function expand(tok: string): string[] {
+  const out = new Set<string>([tok]);
+  for (let cut = 1; cut <= 3 && tok.length - cut >= 2; cut++) out.add(tok.slice(0, tok.length - cut));
+  for (const [k, v] of Object.entries(SYNONYMS)) {
+    if (tok.includes(k.toLowerCase())) v.forEach((x) => out.add(x.toLowerCase()));
+  }
+  return [...out];
+}
+
+function searchGuides(q: string): Guide[] {
+  const whole = q.replace(/\s+/g, '').toLowerCase();
+  if (!whole) return [];
+  const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const ex = toks.map(expand);
+  const scored = GUIDES.map((g) => {
+    const t = TEXT.get(g.id)!;
+    let hits = t.includes(whole) ? toks.length + 1 : 0;
+    for (const alts of ex) if (alts.some((a) => t.includes(a))) hits += 1;
+    if (ex.some((alts) => alts.some((a) => g.title.replace(/\s+/g, '').toLowerCase().includes(a)))) hits += 0.5;
+    return { g, hits };
+  }).filter((x) => x.hits > 0);
+  scored.sort((a, b) => b.hits - a.hits);
+  return scored.slice(0, 12).map((x) => x.g);
+}
+
 export default function App() {
-  const [view, setView] = useState<View>(() => (history.state?.v as View) ?? { name: 'home' });
+  const [view, setView] = useState<View>(() => {
+    if (history.state?.v) return history.state.v as View;
+    const inc = readIncoming();
+    if (inc.guide && byId.has(inc.guide)) return { name: 'guide', id: inc.guide };
+    if (inc.quiz !== undefined) return { name: 'quiz', friend: inc.quiz };
+    return { name: 'home' };
+  });
+  const [brief, setBrief] = useState<boolean>(() => load(LS_BRIEF, false));
   const [saved, setSaved] = useState<string[]>(() => load(LS_SAVED, []));
   const [checks, setChecks] = useState<Record<string, number[]>>(() => load(LS_CHECK, {}));
   const [recent, setRecent] = useState<string[]>(() => load(LS_RECENT, []));
@@ -91,7 +132,7 @@ export default function App() {
   const depth = useRef(0);
 
   useEffect(() => {
-    if (!history.state?.v) history.replaceState({ v: { name: 'home' } }, '');
+    if (!history.state?.v) history.replaceState({ v: view }, '');
     const onPop = (e: PopStateEvent) => {
       depth.current = Math.max(0, depth.current - 1);
       setView((e.state?.v as View) ?? { name: 'home' });
@@ -131,7 +172,7 @@ export default function App() {
     if (depth.current > 0) history.back();
     else tab({ name: 'home' });
   };
-  const isTab = view.name === 'home' || view.name === 'saved' || view.name === 'sos';
+  const isTab = view.name === 'home' || view.name === 'saved' || view.name === 'sos' || view.name === 'quiz';
 
   const toggleSave = (id: string) => {
     tap();
@@ -148,6 +189,21 @@ export default function App() {
     const next = { ...checks, [gid]: cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i] };
     setChecks(next);
     save(LS_CHECK, next);
+  };
+
+  const resetCheck = (gid: string) => {
+    tap();
+    const next = { ...checks };
+    delete next[gid];
+    setChecks(next);
+    save(LS_CHECK, next);
+    setToast('체크를 모두 지웠어요');
+  };
+
+  const toggleBrief = (v: boolean) => {
+    tap();
+    setBrief(v);
+    save(LS_BRIEF, v);
   };
 
 
@@ -172,6 +228,9 @@ export default function App() {
           onSave={() => toggleSave(view.id)}
           checks={checks[view.id] ?? []}
           onCheck={(i) => toggleCheck(view.id, i)}
+          onReset={() => resetCheck(view.id)}
+          brief={brief}
+          onBrief={toggleBrief}
           go={go}
           toast={setToast}
         />
@@ -179,11 +238,15 @@ export default function App() {
       {view.name === 'saved' && <Saved ids={saved} go={go} />}
       {view.name === 'sos' && <Sos toast={setToast} />}
       {view.name === 'about' && <About />}
+      {view.name === 'quiz' && <QuizPage key={String(view.friend ?? '')} friend={view.friend} go={go} toast={setToast} />}
 
       {isTab && (
         <nav className="tabbar">
           <button className={view.name === 'home' ? 'on' : ''} onClick={() => tab({ name: 'home' })}>
             <span className="ti">⌂</span>홈
+          </button>
+          <button className={view.name === 'quiz' ? 'on' : ''} onClick={() => tab({ name: 'quiz' })}>
+            <span className="ti">✎</span>퀴즈
           </button>
           <button className={view.name === 'saved' ? 'on' : ''} onClick={() => tab({ name: 'saved' })}>
             <span className="ti">★</span>저장함{saved.length > 0 && <em>{saved.length}</em>}
@@ -200,13 +263,7 @@ export default function App() {
 
 function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
   const [q, setQ] = useState('');
-  const results = useMemo(() => {
-    const s = q.trim().replace(/\s+/g, '');
-    if (!s) return [];
-    return GUIDES.filter((g) =>
-      (g.title + g.summary + (g.keywords ?? '') + catById.get(g.cat)!.name).replace(/\s+/g, '').includes(s),
-    );
-  }, [q]);
+  const results = useMemo(() => searchGuides(q), [q]);
 
   return (
     <main className="page home">
@@ -221,7 +278,7 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
 
       <div className="search">
         <span className="search-ic">🔍</span>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="무슨 일이 있었나요? (예: 보증금, 합의서)" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="무슨 일이 있었나요? (예: 월급 못 받음, 딱지)" />
         {q && (
           <button className="search-x" onClick={() => setQ('')} aria-label="지우기">
             ✕
@@ -241,6 +298,15 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
         </section>
       ) : (
         <>
+          <button className="quiz-card" onClick={() => go({ name: 'quiz' })}>
+            <span className="qc-ic">⚖️</span>
+            <span className="qc-txt">
+              <b>생활법 상식 퀴즈</b>
+              <small>모르면 당하는 10문제, 나는 몇 개 알까?</small>
+            </span>
+            <i>도전</i>
+          </button>
+
           <h2 className="sec-t big">어떤 일이 생겼나요?</h2>
           {GROUPS.map((gr) => (
             <section key={gr.id} className="group" style={{ ['--gc' as string]: gr.color }}>
@@ -285,7 +351,7 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
           <section className="sec">
             <h2 className="sec-t">많이 찾는 상황</h2>
             <div className="list">
-              {['car-insurer', 'scam-phishing', 'house-deposit', 'debt-collection', 'work-wage'].map((id) => (
+              {['car-insurer', 'scam-phishing', 'house-before', 'work-minwage', 'family-death'].map((id) => (
                 <GuideRow key={id} g={byId.get(id)!} go={go} />
               ))}
             </div>
@@ -351,6 +417,9 @@ function GuidePage({
   onSave,
   checks,
   onCheck,
+  onReset,
+  brief,
+  onBrief,
   go,
   toast,
 }: {
@@ -359,6 +428,9 @@ function GuidePage({
   onSave: () => void;
   checks: number[];
   onCheck: (i: number) => void;
+  onReset: () => void;
+  brief: boolean;
+  onBrief: (v: boolean) => void;
   go: (v: View) => void;
   toast: (s: string) => void;
 }) {
@@ -372,9 +444,30 @@ function GuidePage({
       </div>
       <h1 className="g-title">{g.title}</h1>
       <p className="g-sum">{g.summary}</p>
-      <button className={'save-btn' + (saved ? ' on' : '')} onClick={onSave}>
-        {saved ? '★ 저장됨' : '☆ 저장해두기'}
-      </button>
+      <div className="g-actions">
+        <button className={'save-btn' + (saved ? ' on' : '')} onClick={onSave}>
+          {saved ? '★ 저장됨' : '☆ 저장해두기'}
+        </button>
+        <button
+          className="share-btn"
+          onClick={async () => {
+            tap();
+            const r = await shareGuide(g.id, g.title);
+            if (r === 'copied') toast('링크를 복사했어요. 친구에게 붙여넣어 보내세요');
+          }}
+        >
+          ↗ 친구에게 보내기
+        </button>
+      </div>
+
+      <div className="mode" role="tablist">
+        <button className={!brief ? 'on' : ''} onClick={() => onBrief(false)}>
+          전체 보기
+        </button>
+        <button className={brief ? 'on' : ''} onClick={() => onBrief(true)}>
+          ⚡ 30초 핵심만
+        </button>
+      </div>
 
       <section className="box now">
         <div className="box-h">
@@ -383,7 +476,11 @@ function GuidePage({
             {done}/{g.now.length}
           </span>
         </div>
-        <p className="hint">👇 끝낸 일은 <b>눌러서 체크</b>해 두세요</p>
+        {done === g.now.length ? (
+          <p className="hint all">👏 다 했어요! 아래 기한과 도움받을 곳도 확인해요</p>
+        ) : (
+          <p className="hint">👇 끝낸 일은 <b>눌러서 체크</b>해 두세요</p>
+        )}
         <ol className="steps">
           {g.now.map((s, i) => (
             <li key={i} className={checks.includes(i) ? 'done' : ''} onClick={() => onCheck(i)}>
@@ -392,12 +489,17 @@ function GuidePage({
             </li>
           ))}
         </ol>
+        {done > 0 && (
+          <button className="reset" onClick={onReset}>
+            ↺ 체크 처음부터 다시
+          </button>
+        )}
       </section>
 
       <section className="box dont">
         <h2>⛔ 이건 하지 마세요</h2>
         <ul>
-          {g.dont.map((s, i) => (
+          {(brief ? g.dont.slice(0, 2) : g.dont).map((s, i) => (
             <li key={i}>{s}</li>
           ))}
         </ul>
@@ -414,7 +516,7 @@ function GuidePage({
         </section>
       )}
 
-      {g.docs && (
+      {!brief && g.docs && (
         <section className="box">
           <h2>📂 챙겨둘 서류·증거</h2>
           <ul className="chips">
@@ -425,7 +527,7 @@ function GuidePage({
         </section>
       )}
 
-      {g.next && (
+      {!brief && g.next && (
         <section className="box">
           <h2>➡️ 그다음 순서</h2>
           <ul>
@@ -436,7 +538,7 @@ function GuidePage({
         </section>
       )}
 
-      {g.tips && (
+      {!brief && g.tips && (
         <section className="box tip">
           <h2>💡 알아두면 좋아요</h2>
           <ul>
@@ -453,6 +555,12 @@ function GuidePage({
           <HelpRow key={i} h={h} toast={toast} />
         ))}
       </section>
+
+      {brief && (
+        <button className="more-full" onClick={() => onBrief(false)}>
+          서류·그다음 순서·팁까지 전체 보기 ›
+        </button>
+      )}
 
       <section className="src">
         <h3>정리한 근거</h3>
@@ -612,5 +720,179 @@ function Banner() {
       <span className="ad-label">광고</span>
       <div ref={ref} className="ad-inner" />
     </div>
+  );
+}
+
+function QuizPage({ friend, go, toast }: { friend?: number; go: (v: View) => void; toast: (s: string) => void }) {
+  const [qs, setQs] = useState<Q[]>([]);
+  const [idx, setIdx] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [answers, setAnswers] = useState<boolean[]>([]);
+  const [best, setBest] = useState<number>(() => load(LS_BEST, -1));
+
+  useEffect(() => {
+    if (qs.length === 0 || answers.length !== qs.length) return;
+    const sc = answers.filter(Boolean).length;
+    if (sc > best) {
+      setBest(sc);
+      save(LS_BEST, sc);
+    }
+  }, [answers, qs, best]);
+
+  const start = () => {
+    tap();
+    setQs(pickQuiz(10));
+    setIdx(0);
+    setPicked(null);
+    setAnswers([]);
+    window.scrollTo(0, 0);
+  };
+
+  // 시작 전
+  if (qs.length === 0) {
+    return (
+      <main className="page quiz">
+        <header className="tab-head">
+          <h1>생활법 상식 퀴즈</h1>
+          <p>모르면 당하는 것들, 10문제로 확인해요</p>
+        </header>
+        {friend !== undefined && (
+          <div className="dare">
+            <b>📩 친구의 도전장이 왔어요!</b>
+            <p>
+              친구는 10문제 중 <em>{friend}개</em> 맞혔어요. 이길 수 있을까요?
+            </p>
+          </div>
+        )}
+        <div className="quiz-intro">
+          <div className="qi-big">⚖️</div>
+          <ul>
+            <li>교통사고·월급·전세·사기 등에서 나온 10문제</li>
+            <li>문제마다 바로 해설을 보여드려요</li>
+            <li>다 풀면 친구에게 도전장을 보낼 수 있어요</li>
+          </ul>
+          {best >= 0 && <p className="best">내 최고 기록: {best}/10</p>}
+          <button className="primary big" onClick={start}>
+            {friend !== undefined ? '도전 받아들이기' : '퀴즈 시작하기'}
+          </button>
+        </div>
+        <Notice go={go} />
+      </main>
+    );
+  }
+
+  // 결과
+  if (answers.length === qs.length) {
+    const score = answers.filter(Boolean).length;
+    const t = tier(score);
+    const wrong = qs.filter((_, i) => !answers[i]);
+    return (
+      <main className="page quiz">
+        <div className="result">
+          <div className="r-emoji">{t.emoji}</div>
+          <p className="r-score">
+            <b>{score}</b>/10
+          </p>
+          <h2>{t.name}</h2>
+          <p className="r-msg">{t.msg}</p>
+          {friend !== undefined && (
+            <p className="r-vs">
+              {score > friend ? `🎉 친구(${friend}개)를 이겼어요!` : score === friend ? `🤝 친구와 동점이에요 (${friend}개)` : `😅 친구(${friend}개)에게 졌어요. 다시 도전!`}
+            </p>
+          )}
+          <button
+            className="primary big"
+            onClick={async () => {
+              tap();
+              const r = await shareQuiz(score);
+              if (r === 'copied') toast('도전장 링크를 복사했어요. 친구에게 붙여넣어 보내세요');
+            }}
+          >
+            👥 친구도 아는지 확인하기
+          </button>
+          <button className="ghost-btn" onClick={start}>
+            다시 풀기 (새 문제)
+          </button>
+        </div>
+
+        {wrong.length > 0 && (
+          <section className="sec">
+            <h2 className="sec-t">틀린 문제 다시 보기</h2>
+            {wrong.map((q, i) => (
+              <div key={i} className="wrong">
+                <b>{q.q}</b>
+                <p>
+                  정답: <em>{q.o[q.a]}</em>
+                </p>
+                <p className="w-e">{q.e}</p>
+                {byId.get(q.g) && (
+                  <button className="w-link" onClick={() => go({ name: 'guide', id: q.g })}>
+                    관련 상황 자세히: {byId.get(q.g)!.title} ›
+                  </button>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
+        <Banner />
+        <Notice go={go} />
+      </main>
+    );
+  }
+
+  // 문제 풀이
+  const q = qs[idx];
+  const answered = picked !== null;
+  const right = answered && picked === q.a;
+  return (
+    <main className="page quiz">
+      <div className="q-top">
+        <span>
+          {idx + 1} / {qs.length}
+        </span>
+        <div className="q-bar">
+          <i style={{ width: `${((idx + (answered ? 1 : 0)) / qs.length) * 100}%` }} />
+        </div>
+      </div>
+      <h2 className="q-text">{q.q}</h2>
+      <div className="q-opts">
+        {q.o.map((o, i) => {
+          let cls = 'q-opt';
+          if (answered && i === q.a) cls += ' right';
+          else if (answered && i === picked) cls += ' wrong';
+          return (
+            <button
+              key={i}
+              className={cls}
+              disabled={answered}
+              onClick={() => {
+                tap();
+                setPicked(i);
+              }}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+      {answered && (
+        <div className={'q-exp ' + (right ? 'ok' : 'no')}>
+          <b>{right ? '⭕ 정답이에요!' : '❌ 아쉬워요'}</b>
+          <p>{q.e}</p>
+          <button
+            className="primary big"
+            onClick={() => {
+              tap();
+              setAnswers([...answers, right]);
+              setPicked(null);
+              setIdx(idx + 1);
+              window.scrollTo(0, 0);
+            }}
+          >
+            {idx + 1 === qs.length ? '결과 보기' : '다음 문제'}
+          </button>
+        </div>
+      )}
+    </main>
   );
 }
