@@ -15,6 +15,7 @@ import { EMPTY, loadSave, writeSave, type Save } from './store';
 import { type Side } from './sprites';
 import { brainURL, type Mood } from './brain';
 import { STAGE_TALK, TIPS } from './tips';
+import { attachBottomBanner, bannerSupported, preloadReward, showReward } from './ads';
 import './App.css';
 
 type View = { name: 'home' } | { name: 'levels' } | { name: 'play'; lv: number } | { name: 'daily' };
@@ -208,9 +209,24 @@ function Home(p: { save: Save; loaded: boolean; onContinue: () => void; onLevels
         </button>
       </div>
 
-      {/* 하단 배너 광고 자리 (광고 키를 받으면 연결해요) */}
-      <div className="banner-slot" id="banner-slot" />
+      <BottomBanner />
     </main>
+  );
+}
+
+/** 화면 하단 배너 광고. 광고가 없으면 자리를 비워요. */
+function BottomBanner() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    return attachBottomBanner(ref.current, () => setFailed(true));
+  }, []);
+  if (failed || !bannerSupported()) return null;
+  return (
+    <div className="banner-slot">
+      <div className="banner-inner" ref={ref} />
+    </div>
   );
 }
 
@@ -258,6 +274,7 @@ function Levels(p: { save: Save; onPick: (lv: number) => void }) {
           </section>
         );
       })}
+      <BottomBanner />
     </main>
   );
 }
@@ -296,8 +313,21 @@ function Play(p: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
-  const askHint = () => {
-    // TODO: 리워드 광고 키를 받으면 '광고 보고 힌트'로 연결해요
+  const [adBusy, setAdBusy] = useState(false);
+  useEffect(() => {
+    preloadReward();
+  }, []);
+
+  const askHint = async () => {
+    if (hint >= 2 || adBusy) return;
+    setAdBusy(true);
+    const r = await showReward();
+    setAdBusy(false);
+    if (r === 'closed') {
+      setMsg('광고를 끝까지 보면 힌트를 드려요');
+      return;
+    }
+    // 끝까지 봤거나, 광고를 불러올 수 없을 때는 힌트를 그냥 줘요
     setHint((h) => Math.min(2, h + 1));
   };
 
@@ -341,12 +371,12 @@ function Play(p: {
         }}>
           ↺ 처음부터
         </button>
-        <button className="btn hint" onClick={askHint} disabled={hint >= 2 || status === 'solved'}>
-          👀 살짝 힌트 볼래요?
+        <button className="btn hint" onClick={askHint} disabled={hint >= 2 || status === 'solved' || adBusy}>
+          {adBusy ? '광고 불러오는 중…' : hint === 0 ? '▶ 광고 보고 힌트 보기' : '▶ 광고 보고 힌트 하나 더'}
           {wrong >= 2 && hint === 0 && <span className="dot" />}
         </button>
       </div>
-      <p className="small center">{hint === 0 ? '힌트는 광고를 보고 열 수 있어요 (지금은 연결 전이라 무료)' : hint === 1 ? '반짝이는 말을 움직여 보세요' : '반짝이는 칸으로 옮겨 보세요'}</p>
+      <p className="small center">{hint === 0 ? '살짝 힌트 볼래요? 👀 짧은 광고를 보면 움직일 말을 알려줘요' : hint === 1 ? '반짝이는 말을 움직여 보세요' : '반짝이는 칸으로 옮겨 보세요'}</p>
 
       {clear && (
         <div className="overlay">

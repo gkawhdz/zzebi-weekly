@@ -76,7 +76,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dots i { width: 14px; height: 14px; border-radius: 4px; background: #f3e1e6; }
 .dots i.on { background: #ff8fa8; box-shadow: 0 2px 0 #e06a86; }
 .dots b { margin-left: 4px; font-size: 13px; }
-.banner-slot { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); min-height: 76px; z-index: 5; pointer-events: none; }
+.banner-slot { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--bg); box-shadow: 0 -6px 12px var(--bg); z-index: 5; }
+.banner-inner { max-width: 480px; margin: 0 auto; min-height: 60px; }
+.levels { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .97); } }
 @keyframes hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-14px) scale(.96, 1.05); } 55% { transform: translateY(0) scale(1.06, .93); } }
 @keyframes squish { 0% { transform: scale(1.25, .7); } 60% { transform: scale(.92, 1.1); } 100% { transform: scale(1, 1); } }
