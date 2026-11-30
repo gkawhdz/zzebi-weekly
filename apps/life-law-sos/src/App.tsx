@@ -841,6 +841,9 @@ function QuizPage({ friend, go, toast }: { friend?: number; go: (v: View) => voi
             {friend !== undefined ? t('acceptDare') : t('startQuiz')}
           </button>
         </div>
+        <div className="quiz-ad">
+          <Banner />
+        </div>
         <Notice go={go} />
       </main>
     );
@@ -958,6 +961,9 @@ function QuizPage({ friend, go, toast }: { friend?: number; go: (v: View) => voi
           </button>
         </div>
       )}
+      <div className="quiz-ad">
+        <Banner />
+      </div>
     </main>
   );
 }
