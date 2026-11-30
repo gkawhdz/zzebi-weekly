@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Square, Move } from 'chess.js';
 import { Chess, applyToPieces, piecesFromChess, uciToMove, type PieceState, type Puzzle } from './game';
+import Shatter from './Shatter';
+import { moveSoundCheck } from './sound';
 import { spriteURL, type Side } from './sprites';
 
 type Status = 'intro' | 'opp' | 'you' | 'wrong' | 'solved';
@@ -30,6 +32,10 @@ export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSid
   const moves = useMemo(() => puzzle.moves.split(' '), [puzzle]);
   const chessRef = useRef<Chess>(new Chess(puzzle.fen));
   const [pieces, setPieces] = useState<PieceState[]>([]);
+  const posRef = useRef<Map<number, string> | null>(null);
+  useEffect(() => {
+    posRef.current = moveSoundCheck(posRef.current, pieces);
+  }, [pieces]);
   const [dying, setDying] = useState<PieceState[]>([]);
   const [idx, setIdx] = useState(0);
   const [status, setStatus] = useState<Status>('intro');
@@ -86,7 +92,7 @@ export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSid
         const dead = prev.find((p) => p.id === capturedId);
         if (dead) {
           later(() => setDying((d) => [...d, dead]), 200);
-          later(() => setDying((d) => d.filter((x) => x.id !== dead.id)), 650);
+          later(() => setDying((d) => d.filter((x) => x.id !== dead.id)), 1100);
         }
       }
       return next;
@@ -227,15 +233,7 @@ export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSid
         })}
         {dying.map((p) => {
           const { x, y } = sqToXY(p.sq, side);
-          return (
-            <img
-              key={`d${p.id}`}
-              className="piece dying"
-              src={spriteURL(p.kind, p.side)}
-              alt=""
-              style={{ width: s, height: s, transform: `translate(${x * s}px, ${y * s}px)` }}
-            />
-          );
+          return <Shatter key={`d${p.id}`} kind={p.kind} side={p.side} x={x} y={y} s={s} />;
         })}
         {pieces.map((p) => {
           const { x, y } = sqToXY(p.sq, side);

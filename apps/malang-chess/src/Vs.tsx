@@ -96,7 +96,7 @@ export function VsGame(p: { diff: Difficulty; side: Side; onEnd: (win: boolean) 
         const dead = prev.find((x) => x.id === capturedId);
         if (dead) {
           setTimeout(() => setDying((d) => [...d, dead]), 200);
-          setTimeout(() => setDying((d) => d.filter((x) => x.id !== dead.id)), 650);
+          setTimeout(() => setDying((d) => d.filter((x) => x.id !== dead.id)), 1100);
         }
       }
       return next;

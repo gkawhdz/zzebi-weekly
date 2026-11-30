@@ -1,3 +1,4 @@
+import { pauseForAd } from './sound';
 import { loadFullScreenAd, showFullScreenAd, TossAds } from '@apps-in-toss/web-framework';
 
 // 테스트 빌드(VITE_AD_TEST=1)에서는 토스가 제공하는 테스트용 광고 ID를 써요.
@@ -68,12 +69,14 @@ export function showReward(): Promise<RewardResult> {
       if (done) return;
       done = true;
       rewardLoaded = false;
+      pauseForAd(false);
       clearTimeout(timer);
       // 다음 힌트를 위해 다시 불러와 둬요
       setTimeout(preloadReward, 300);
       resolve(r);
     };
     const timer = setTimeout(() => finish(earned ? 'rewarded' : 'unavailable'), 60000);
+    pauseForAd(true);
     try {
       showFullScreenAd({
         options: { adGroupId: REWARD_AD_ID },

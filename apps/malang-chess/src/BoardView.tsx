@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Square } from 'chess.js';
 import type { PieceState } from './game';
+import Shatter from './Shatter';
+import { moveSoundCheck } from './sound';
 import { spriteURL, type Side } from './sprites';
 
 const FILES = 'abcdefgh';
@@ -31,6 +33,10 @@ type Props = {
 
 /** 체스판 그림만 담당해요. 규칙은 부모가 정해요. */
 export default function BoardView(p: Props) {
+  const posRef = useRef<Map<number, string> | null>(null);
+  useEffect(() => {
+    posRef.current = moveSoundCheck(posRef.current, p.pieces);
+  }, [p.pieces]);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(320);
   useEffect(() => {
@@ -84,7 +90,7 @@ export default function BoardView(p: Props) {
         {(p.dying ?? []).map((pc) => {
           const { x, y } = at(pc.sq);
           return (
-            <img key={`d${pc.id}`} className="piece dying" src={spriteURL(pc.kind, pc.side)} alt="" style={{ width: s, height: s, transform: `translate(${x * s}px, ${y * s}px)` }} />
+            <Shatter key={`d${pc.id}`} kind={pc.kind} side={pc.side} x={x} y={y} s={s} />
           );
         })}
         {p.pieces.map((pc) => {

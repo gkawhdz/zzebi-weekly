@@ -19,6 +19,7 @@ import Tutorial from './Tutorial';
 import { VsGame, VsSetup } from './Vs';
 import type { Difficulty } from './engine';
 import { STAGE_TALK, TIPS } from './tips';
+import { initSound, setBgmOn, setBgmScene, sfx } from './sound';
 import { attachBottomBanner, bannerSupported, preloadReward, showReward } from './ads';
 import { getOperationalEnvironment } from '@apps-in-toss/web-framework';
 
@@ -57,17 +58,29 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    initSound(true);
     loadSave().then((s) => {
       setSave(s);
       setLoaded(true);
+      setBgmOn(s.bgm ?? true);
     });
+    // 메뉴·버튼을 누를 때 '뽁' 소리 (체스판 칸은 말 소리가 따로 나요)
+    const onTap = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      if (!t || t.closest('.board, .mute-btn')) return;
+      if (t.closest('button, a, .art-tile, [role="button"]')) sfx('pop', 0.7);
+    };
+    document.addEventListener('click', onTap, true);
     history.replaceState({ v: { name: 'home' } }, '');
     const onPop = (e: PopStateEvent) => {
       const v = (e.state?.v as View) ?? { name: 'home' };
       setViewState(v);
     };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      document.removeEventListener('click', onTap, true);
+    };
   }, []);
 
   const go = useCallback((v: View, replace = false) => {
@@ -105,12 +118,28 @@ export default function App() {
   }, []);
   const spendHint = useCallback(() => patch((s) => ({ ...s, hints: Math.max(0, (s.hints ?? 0) - 1) })), [patch]);
 
+  // 메뉴 화면에서만 배경음을 틀어요
+  useEffect(() => {
+    setBgmScene(['home', 'puzzle', 'levels', 'vsSetup'].includes(view.name));
+  }, [view.name]);
+  const toggleBgm = () => {
+    const on = !(save.bgm ?? true);
+    setBgmOn(on);
+    patch((s) => ({ ...s, bgm: on }));
+    if (on) sfx('pop', 0.7);
+  };
+
   const screen = renderView();
   const showHud = ['home', 'puzzle', 'levels', 'play', 'daily'].includes(view.name);
   return (
     <>
       {view.name !== 'home' && <BackButton />}
       {showHud && <HintHud n={save.hints ?? 0} />}
+      {view.name === 'home' && (
+        <button className="mute-btn" onClick={toggleBgm} aria-label={(save.bgm ?? true) ? '배경음 끄기' : '배경음 켜기'}>
+          <img src={(save.bgm ?? true) ? art.mus_on : art.mus_off} alt="" />
+        </button>
+      )}
       {screen}
     </>
   );

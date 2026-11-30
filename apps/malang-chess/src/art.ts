@@ -25,7 +25,9 @@ import k_black from './art/k_black.webp';
 import dice from './art/dice.webp';
 import bulb from './art/bulb.webp';
 import hud from './art/hud.webp';
+import mus_on from './art/mus_on.webp';
+import mus_off from './art/mus_off.webp';
 
-const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off, lock, devil, r_easy, r_normal, r_hard, k_white, k_black, dice, bulb, hud };
+const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off, lock, devil, r_easy, r_normal, r_hard, k_white, k_black, dice, bulb, hud, mus_on, mus_off };
 export const BRAINS = [brain0, brain1, brain2, brain3, brain4];
 export default art;
