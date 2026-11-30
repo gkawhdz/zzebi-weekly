@@ -5,6 +5,7 @@ import logo from './icons/logo.webp';
 const ICONS = import.meta.glob('./icons/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
 const icon = (id: string) => ICONS[`./icons/${id}.webp`];
 import { Device, generateHapticFeedback } from '@apps-in-toss/web-framework';
+import { attachBanner, bannerSupported } from './ads';
 import './App.css';
 
 type View = { name: 'home' } | { name: 'cat'; id: string } | { name: 'guide'; id: string } | { name: 'saved' } | { name: 'sos' } | { name: 'about' };
@@ -290,6 +291,7 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
             </div>
           </section>
 
+          <Banner />
           <button className="free" onClick={() => call('132')}>
             <span>⚖️</span>
             <div>
@@ -337,6 +339,7 @@ function CatPage({ id, go }: { id: string; go: (v: View) => void }) {
           <GuideRow key={g.id} g={g} go={go} />
         ))}
       </div>
+      <Banner />
       <Notice go={go} />
     </main>
   );
@@ -461,6 +464,8 @@ function GuidePage({
         <p>{UPDATED} 기준으로 정리했어요. 법과 제도는 바뀔 수 있으니 중요한 결정 전에는 꼭 해당 기관에 확인하세요.</p>
       </section>
 
+      <Banner />
+
       <div className="more">
         <h3>{c.name}의 다른 상황</h3>
         <div className="list">
@@ -525,6 +530,7 @@ function Saved({ ids, go }: { ids: string[]; go: (v: View) => void }) {
           {list.map((g) => (
             <GuideRow key={g.id} g={g} go={go} />
           ))}
+          <Banner />
         </div>
       )}
     </main>
@@ -589,5 +595,22 @@ function Notice({ go }: { go: (v: View) => void }) {
     <button className="notice" onClick={() => go({ name: 'about' })}>
       이 앱은 일반적인 정보 안내이며 법률 자문이 아니에요. 자세히 보기 ›
     </button>
+  );
+}
+
+/** 본문 끝에 들어가는 배너 광고. 광고가 없으면 자리를 비워요. */
+function Banner() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    return attachBanner(ref.current, () => setFailed(true));
+  }, []);
+  if (failed || !bannerSupported()) return null;
+  return (
+    <div className="ad-slot">
+      <span className="ad-label">광고</span>
+      <div ref={ref} className="ad-inner" />
+    </div>
   );
 }
