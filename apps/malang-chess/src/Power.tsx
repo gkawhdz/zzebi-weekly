@@ -6,6 +6,7 @@ import { goalText, todayKey, type Puzzle } from './game';
 import { finalPower, grade, newState, pickNext, QUESTIONS, TIERS, tierFor, TIME_LIMIT, type PowerState } from './power';
 import { showReward, preloadReward } from './ads';
 import { sfx } from './sound';
+import { haptic } from './haptic';
 import { makePowerCard } from './card';
 import { saveCard, sendPowerDare } from './share';
 import type { Save } from './store';
@@ -124,6 +125,7 @@ function PowerQuestion(p: { puzzle: Puzzle; n: number; correct: number; onAnswer
       done.current = true;
       setMark(solved ? 'o' : 'x');
       sfx(solved ? 'chime' : 'pop', 0.9);
+      haptic(solved ? 'success' : 'error');
       p.onAnswer(solved);
     },
     [p],
@@ -181,7 +183,10 @@ function PowerResult(p: { power: number; correct: number; best: boolean; save: S
       const k = Math.min(1, (performance.now() - t0) / 1700);
       setShown(Math.round(p.power * (1 - Math.pow(1 - k, 3))));
       if (k < 1) raf = requestAnimationFrame(tick);
-      else sfx('chime', 1);
+      else {
+        sfx('chime', 1);
+        haptic('confetti');
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

@@ -650,3 +650,6 @@ html { font-size: 17px; }
 /* 말풍선이 길어도 말랑이를 가리지 않게: 말풍선 아래로 말랑이가 밀려 내려가요 */
 .home .pet { height: auto; min-height: 260px; justify-content: flex-end; }
 .home .pet .bubble { position: relative; top: auto; left: auto; transform: none; width: calc(100% - 28px); box-sizing: border-box; margin: 0 auto 30px; }
+/* 진동 버튼: 배경음 버튼 오른쪽 */
+.vib-btn { left: calc(max(10px, calc(50% - 230px)) + 62px); }
+.vib-menu { left: calc(max(10px, calc(50% - 230px)) + 62px); }

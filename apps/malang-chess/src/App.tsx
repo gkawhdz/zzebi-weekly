@@ -25,6 +25,7 @@ import { codeFor, parseChallenge, readIncomingChallenge, saveCard, sendChallenge
 import { makeBragCard } from './card';
 import Power from './Power';
 import { initSound, setBgmOn, setBgmScene, sfx } from './sound';
+import { haptic, setHapticOn } from './haptic';
 import { attachBottomBanner, bannerSupported, preloadReward, showReward } from './ads';
 import { getOperationalEnvironment } from '@apps-in-toss/web-framework';
 
@@ -71,12 +72,16 @@ export default function App() {
       setSave(s);
       setLoaded(true);
       setBgmOn(s.bgm ?? true);
+      setHapticOn(s.haptic ?? true);
     });
     // 메뉴·버튼을 누를 때 '뽁' 소리 (체스판 칸은 말 소리가 따로 나요)
     const onTap = (e: Event) => {
       const t = e.target as HTMLElement | null;
       if (!t || t.closest('.board')) return;
-      if (t.closest('button, a, .art-tile, [role="button"]')) sfx('pop', 0.7);
+      if (t.closest('button, a, .art-tile, [role="button"]')) {
+        sfx('pop', 0.7);
+        haptic('tickWeak');
+      }
     };
     document.addEventListener('click', onTap, true);
     history.replaceState({ v: { name: 'home' } }, '');
@@ -137,6 +142,14 @@ export default function App() {
     patch((s) => ({ ...s, bgm: on }));
     setTimeout(() => setMusicMenu(false), 180);
   };
+  const [vibMenu, setVibMenu] = useState(false);
+  useEffect(() => setVibMenu(false), [view.name]);
+  const setVib = (on: boolean) => {
+    setHapticOn(on);
+    patch((s) => ({ ...s, haptic: on }));
+    if (on) haptic('basicMedium');
+    setTimeout(() => setVibMenu(false), 180);
+  };
 
   const screen = renderView();
   const showHud = ['home', 'puzzle', 'levels', 'play', 'daily', 'challenge'].includes(view.name);
@@ -194,6 +207,22 @@ export default function App() {
                 </button>
                 <button role="menuitemradio" aria-checked={!(save.bgm ?? true)} aria-label="배경음 끄기" className={!(save.bgm ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setBgm(false)}>
                   <img src={art.mus_off} alt="" />
+                </button>
+              </div>
+            </>
+          )}
+          <button className="mute-btn vib-btn" onClick={() => setVibMenu((o) => !o)} aria-label="진동 설정" aria-expanded={vibMenu}>
+            <img src={(save.haptic ?? true) ? art.vib_on : art.vib_off} alt="" />
+          </button>
+          {vibMenu && (
+            <>
+              <div className="music-dim" onClick={() => setVibMenu(false)} />
+              <div className="music-menu vib-menu" role="menu" aria-label="진동">
+                <button role="menuitemradio" aria-checked={save.haptic ?? true} aria-label="진동 켜기" className={(save.haptic ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setVib(true)}>
+                  <img src={art.vib_on} alt="" />
+                </button>
+                <button role="menuitemradio" aria-checked={!(save.haptic ?? true)} aria-label="진동 끄기" className={!(save.haptic ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setVib(false)}>
+                  <img src={art.vib_off} alt="" />
                 </button>
               </div>
             </>
@@ -570,6 +599,7 @@ function Play(p: {
 
   const onSolved = useCallback(() => {
     p.onClear();
+    haptic('success');
     setClear(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

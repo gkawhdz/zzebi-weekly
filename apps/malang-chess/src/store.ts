@@ -12,6 +12,7 @@ export type Save = {
   vsWins?: number;
   hints?: number;
   bgm?: boolean;
+  haptic?: boolean; // 진동 켜기/끄기 (기본 켜짐)
   powerBest?: number; // 체스 전투력 최고 기록
   powerLast?: number;
   powerDate?: string; // 마지막으로 무료 측정한 날 // 배경음 켜기/끄기 (기본 켜짐) // 보너스 힌트 아이템 개수

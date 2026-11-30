@@ -5,6 +5,7 @@ import { Chess, applyToPieces, piecesFromChess, type PieceState } from './game';
 import type { Difficulty } from './engine';
 import { showReward } from './ads';
 import { announce, sfx } from './sound';
+import { haptic } from './haptic';
 import type { Side } from './sprites';
 import art from './art';
 
@@ -115,7 +116,12 @@ export function VsGame(p: { diff: Difficulty; side: Side; onEnd: (win: boolean) 
     let r: 'win' | 'lose' | 'draw' = 'draw';
     if (c.isCheckmate()) r = c.turn() === p.side ? 'lose' : 'win';
     setResult(r);
-    if (r === 'lose' && !ended.current) setTimeout(() => sfx('lose', 1), 350);
+    if (r === 'lose' && !ended.current)
+      setTimeout(() => {
+        sfx('lose', 1);
+        haptic('wiggle');
+      }, 350);
+    if (r === 'win' && !ended.current) haptic('confetti');
     if (!ended.current) {
       ended.current = true;
       p.onEnd(r === 'win');

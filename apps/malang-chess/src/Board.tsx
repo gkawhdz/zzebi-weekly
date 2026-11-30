@@ -3,6 +3,7 @@ import type { Square, Move } from 'chess.js';
 import { Chess, applyToPieces, piecesFromChess, uciToMove, type PieceState, type Puzzle } from './game';
 import Shatter from './Shatter';
 import { announce, moveSoundCheck } from './sound';
+import { haptic } from './haptic';
 import { spriteURL, type Side } from './sprites';
 
 type Status = 'intro' | 'opp' | 'you' | 'wrong' | 'solved';
@@ -149,6 +150,7 @@ export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSid
       c.undo();
       setStatus('wrong');
       later(() => {
+        haptic('error');
         setShake(true);
         onWrong();
       }, 260);

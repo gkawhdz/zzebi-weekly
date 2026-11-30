@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import art from './art';
 import { sfx } from './sound';
+import { haptic } from './haptic';
 import { MAX_LEVEL } from './game';
 
 export function FocusIntro({ lv, onStart }: { lv: number; onStart: () => void }) {
@@ -27,6 +28,7 @@ export function FocusIntro({ lv, onStart }: { lv: number; onStart: () => void })
 export function MedalGet({ count }: { count: number }) {
   useEffect(() => {
     sfx('chime', 1);
+    haptic('confetti');
   }, []);
   return (
     <div className="medal-get">

@@ -36,8 +36,10 @@ import tier5 from './art/tier5.webp';
 import tier6 from './art/tier6.webp';
 import i_power from './art/i_power.webp';
 import medal from './art/medal.webp';
+import vib_on from './art/vib_on.webp';
+import vib_off from './art/vib_off.webp';
 
-const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off, lock, r_easy, r_normal, r_hard, k_white, k_black, dice, bulb, hud, mus_on, mus_off, lose, i_power, medal };
+const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off, lock, r_easy, r_normal, r_hard, k_white, k_black, dice, bulb, hud, mus_on, mus_off, lose, i_power, medal, vib_on, vib_off };
 export const BRAINS = [brain0, brain1, brain2, brain3, brain4];
 export default art;
 

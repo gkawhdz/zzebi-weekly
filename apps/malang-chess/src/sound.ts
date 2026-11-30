@@ -1,4 +1,5 @@
 // 배경음(메뉴) + 효과음(말 두기, 메뉴 누르기)
+import { haptic } from './haptic';
 import bgmUrl from './sounds/bgm.mp3';
 import moveUrl from './sounds/move.mp3';
 import popUrl from './sounds/pop.mp3';
@@ -129,6 +130,7 @@ export function moveSoundCheck(prev: Map<number, string> | null, pieces: { id: n
       const old = prev.get(id);
       if (old && old !== sq) {
         sfx('move');
+        haptic('tickWeak');
         break;
       }
     }
@@ -138,6 +140,14 @@ export function moveSoundCheck(prev: Map<number, string> | null, pieces: { id: n
 
 /** 수를 둔 뒤: 체크메이트면 "체크메이트!", 체크면 "체크!" */
 export function announce(c: { inCheck(): boolean; isCheckmate(): boolean }, delay = 220) {
-  if (c.isCheckmate()) setTimeout(() => sfx('mate', 1), delay);
-  else if (c.inCheck()) setTimeout(() => sfx('check', 1), delay);
+  if (c.isCheckmate())
+    setTimeout(() => {
+      sfx('mate', 1);
+      haptic('success');
+    }, delay);
+  else if (c.inCheck())
+    setTimeout(() => {
+      sfx('check', 1);
+      haptic('tickMedium');
+    }, delay);
 }
