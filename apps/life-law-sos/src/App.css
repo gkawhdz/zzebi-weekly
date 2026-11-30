@@ -851,3 +851,15 @@ button {
 .group-h { flex-wrap: wrap; row-gap: 2px; }
 .group-h b { white-space: nowrap; }
 .home .hero { padding-top: 34px; }
+
+/* ───── 버튼 글자 가운데 정렬 ───── */
+.save-btn, .share-btn, .foreign-btn, .mode button, .reset, .more-full,
+.primary, .ghost-btn, .call, .copy, .notice, .q-opt, .sos-big button, .tabbar button {
+  text-align: center;
+  justify-content: center;
+}
+.save-btn, .share-btn, .foreign-btn, .mode button, .reset, .more-full, .primary, .ghost-btn, .q-opt {
+  display: flex; align-items: center; gap: 6px;
+}
+.sheet-opt { align-items: center; text-align: center; }
+.tabbar button, .sos-big button { align-items: center; }
