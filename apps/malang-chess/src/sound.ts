@@ -3,6 +3,9 @@ import bgmUrl from './sounds/bgm.mp3';
 import moveUrl from './sounds/move.mp3';
 import popUrl from './sounds/pop.mp3';
 import crashUrl from './sounds/crash.mp3';
+import checkUrl from './sounds/v_check.mp3';
+import mateUrl from './sounds/v_mate.mp3';
+import loseUrl from './sounds/v_lose.mp3';
 
 let bgm: HTMLAudioElement | null = null;
 let bgmOn = true; // 저장된 설정
@@ -12,7 +15,7 @@ let unlocked = false;
 
 let ctx: AudioContext | null = null;
 const buffers: Record<string, AudioBuffer> = {};
-const fallback: Record<string, string> = { move: moveUrl, pop: popUrl, crash: crashUrl };
+const fallback: Record<string, string> = { move: moveUrl, pop: popUrl, crash: crashUrl, check: checkUrl, mate: mateUrl, lose: loseUrl };
 
 function getCtx() {
   if (!ctx) {
@@ -62,6 +65,9 @@ export function initSound(on: boolean) {
     load('move', moveUrl);
     load('pop', popUrl);
     load('crash', crashUrl);
+    load('check', checkUrl);
+    load('mate', mateUrl);
+    load('lose', loseUrl);
     sync();
   };
   window.addEventListener('pointerdown', unlock, { capture: true });
@@ -88,7 +94,8 @@ export function pauseForAd(p: boolean) {
   sync();
 }
 
-export function sfx(name: 'move' | 'pop' | 'crash', vol = 0.8, rate = 1) {
+export type SfxName = 'move' | 'pop' | 'crash' | 'check' | 'mate' | 'lose';
+export function sfx(name: SfxName, vol = 0.8, rate = 1) {
   if (paused) return;
   const c = getCtx();
   const buf = buffers[name];
@@ -125,4 +132,10 @@ export function moveSoundCheck(prev: Map<number, string> | null, pieces: { id: n
     }
   }
   return now;
+}
+
+/** 수를 둔 뒤: 체크메이트면 "체크메이트!", 체크면 "체크!" */
+export function announce(c: { inCheck(): boolean; isCheckmate(): boolean }, delay = 220) {
+  if (c.isCheckmate()) setTimeout(() => sfx('mate', 1), delay);
+  else if (c.inCheck()) setTimeout(() => sfx('check', 1), delay);
 }

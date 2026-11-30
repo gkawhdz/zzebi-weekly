@@ -4,6 +4,7 @@ import BoardView from './BoardView';
 import { Chess, applyToPieces, piecesFromChess, type PieceState } from './game';
 import type { Difficulty } from './engine';
 import { showReward } from './ads';
+import { announce, sfx } from './sound';
 import type { Side } from './sprites';
 import art from './art';
 
@@ -103,6 +104,9 @@ export function VsGame(p: { diff: Difficulty; side: Side; onEnd: (win: boolean) 
     });
     setLast({ from: m.from, to: m.to });
     setTick((t) => t + 1);
+    const c = chess.current;
+    // 내가 체크메이트 당하면 "루즈으으~"는 결과 화면에서 나와요
+    if (!(c.isCheckmate() && c.turn() === p.side)) announce(c);
   };
 
   const checkEnd = () => {
@@ -111,6 +115,7 @@ export function VsGame(p: { diff: Difficulty; side: Side; onEnd: (win: boolean) 
     let r: 'win' | 'lose' | 'draw' = 'draw';
     if (c.isCheckmate()) r = c.turn() === p.side ? 'lose' : 'win';
     setResult(r);
+    if (r === 'lose' && !ended.current) setTimeout(() => sfx('lose', 1), 350);
     if (!ended.current) {
       ended.current = true;
       p.onEnd(r === 'win');
@@ -211,18 +216,32 @@ export function VsGame(p: { diff: Difficulty; side: Side; onEnd: (win: boolean) 
         </button>
       </div>
       {result && (
-        <div className="overlay">
-          <div className="clear-card">
-            <img className="evolve" src={result === 'win' ? art.brain4 : result === 'lose' ? art.brain0 : art.brain1} alt="" />
-            <h2>{result === 'win' ? '이겼어요! 🎉' : result === 'lose' ? '아쉽게 졌어요' : '무승부예요'}</h2>
-            <p className="small">{result === 'win' ? `${name}를 이겼어요. 머리가 말랑말랑!` : '한 판 더 하면 분명 더 잘할 거예요'}</p>
-            <button className="art-btn big" onClick={p.onAgain}>
-              한 판 더
-            </button>
-            <button className="btn soft" onClick={() => history.back()}>
-              그만하기
-            </button>
-          </div>
+        <div className={result === 'lose' ? 'overlay lose-overlay' : 'overlay'}>
+          {result === 'lose' ? (
+            <div className="lose-wrap">
+              <img className="lose-img" src={art.lose} alt="LOSE" />
+              <p className="lose-say">루즈으으으~ ㅠㅠ</p>
+              <p className="lose-sub">{name}한테 졌어요… 흐엉. 다시 붙어 볼래요?</p>
+              <button className="art-btn big" onClick={p.onAgain}>
+                한 판 더
+              </button>
+              <button className="btn soft" onClick={() => history.back()}>
+                그만하기
+              </button>
+            </div>
+          ) : (
+            <div className="clear-card">
+              <img className="evolve" src={result === 'win' ? art.brain4 : art.brain1} alt="" />
+              <h2>{result === 'win' ? '이겼어요! 🎉' : '무승부예요'}</h2>
+              <p className="small">{result === 'win' ? `${name}를 이겼어요. 머리가 말랑말랑!` : '한 판 더 하면 분명 더 잘할 거예요'}</p>
+              <button className="art-btn big" onClick={p.onAgain}>
+                한 판 더
+              </button>
+              <button className="btn soft" onClick={() => history.back()}>
+                그만하기
+              </button>
+            </div>
+          )}
         </div>
       )}
     </main>

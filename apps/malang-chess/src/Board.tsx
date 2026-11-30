@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Square, Move } from 'chess.js';
 import { Chess, applyToPieces, piecesFromChess, uciToMove, type PieceState, type Puzzle } from './game';
 import Shatter from './Shatter';
-import { moveSoundCheck } from './sound';
+import { announce, moveSoundCheck } from './sound';
 import { spriteURL, type Side } from './sprites';
 
 type Status = 'intro' | 'opp' | 'you' | 'wrong' | 'solved';
@@ -106,6 +106,7 @@ export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSid
     setStatus('opp');
     const m = c.move(uciToMove(moves[i]));
     commit(m);
+    announce(c);
     later(() => {
       setIdx(i + 1);
       setStatus('you');
@@ -130,6 +131,7 @@ export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSid
     setSel(null);
     if (ok) {
       commit(m);
+      announce(c);
       const nextIdx = idx + 1;
       if (nextIdx >= moves.length || c.isCheckmate()) {
         setStatus('solved');

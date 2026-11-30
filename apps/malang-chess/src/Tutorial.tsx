@@ -1,3 +1,4 @@
+import { announce } from './sound';
 import { useEffect, useMemo, useState } from 'react';
 import type { Square } from 'chess.js';
 import BoardView from './BoardView';
@@ -141,6 +142,7 @@ function Practice({ step }: { step: Step; onClear: () => void }) {
     }
     const c = new Chess(fen, { skipValidation: true });
     const m = c.move({ from: sel, to: sq, promotion: 'q' });
+    if (step.mate) announce(c);
     if (step.mate && !c.isCheckmate()) {
       setMsg('앗, 아직 킹이 도망갈 수 있어요. 다시 해 봐요!');
       setShake(true);

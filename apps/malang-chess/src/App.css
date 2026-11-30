@@ -460,3 +460,16 @@ html { font-size: 17px; }
 .mm-item.on { opacity: 1; background: none; box-shadow: 0 0 0 3px #fff, 0 0 10px 4px #ff9fc0; }
 .mm-item:active { transform: scale(.9); box-shadow: none; }
 @keyframes mmdrop2 { from { transform: translateY(-30px) scale(.6); opacity: 0; } }
+
+/* ===== 졌을 때 LOSE 화면 ===== */
+.lose-overlay { background: rgba(40, 30, 70, .55); backdrop-filter: blur(2px); }
+.lose-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(92vw, 420px); }
+.lose-img { width: 100%; filter: drop-shadow(0 8px 0 rgba(20,10,50,.45)) drop-shadow(0 14px 18px rgba(0,0,0,.35)); animation: losedrop .7s cubic-bezier(.3,1.6,.5,1) both, losewobble 2.4s ease-in-out .7s infinite; }
+@keyframes losedrop { from { transform: translateY(-120px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes losewobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-2deg) translateY(2px); } 75% { transform: rotate(2deg) translateY(2px); } }
+.lose-say { margin: 0; font-size: 30px; font-weight: 900; color: #fff; -webkit-text-stroke: 6px #4a3aa0; paint-order: stroke fill; animation: losesay .9s ease .5s both; letter-spacing: 1px; }
+@keyframes losesay { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+.lose-sub { margin: 0 0 8px; color: #fff; font-weight: 800; font-size: 15px; text-shadow: 0 2px 0 rgba(30,20,60,.6); }
+.lose-wrap .art-btn { width: 78%; }
+.lose-wrap .btn.soft { width: 60%; }
+.lose-say { -webkit-text-stroke: 0; color: #fff; text-shadow: 3px 0 #4a3aa0, -3px 0 #4a3aa0, 0 3px #4a3aa0, 0 -3px #4a3aa0, 2px 2px #4a3aa0, -2px 2px #4a3aa0, 2px -2px #4a3aa0, -2px -2px #4a3aa0, 0 6px 0 rgba(30,20,70,.55); }
