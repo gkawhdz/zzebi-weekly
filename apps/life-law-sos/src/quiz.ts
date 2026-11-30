@@ -42,14 +42,19 @@ export const QUIZ: Q[] = [
   { q: '개에게 물렸는데 많이 안 아파서 견주 연락처 없이 헤어졌어요. 잘한 걸까?', o: OX, a: 1, e: '견주 정보·증거를 꼭 남겨요. 치료비와 위자료를 청구할 수 있어요.', g: 'pet-bite' },
 ];
 
+import { quizText, tierText } from './i18n';
+
 export function pickQuiz(n = 10): Q[] {
-  const a = [...QUIZ];
-  for (let i = a.length - 1; i > 0; i--) {
+  const idx = QUIZ.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [idx[i], idx[j]] = [idx[j], idx[i]];
   }
-  return a.slice(0, n).map((q) => {
-    if (q.o === OX) return q;
+  return idx.slice(0, n).map((k) => {
+    const base = QUIZ[k];
+    const tr = quizText(k);
+    const q: Q = tr ? { ...base, q: tr.q, o: tr.o, e: tr.e } : { ...base };
+    if (base.o === OX) return q;
     const order = q.o.map((_, i) => i).sort(() => Math.random() - 0.5);
     return { ...q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) };
   });
@@ -57,9 +62,6 @@ export function pickQuiz(n = 10): Q[] {
 
 export function tier(score: number, total = 10) {
   const r = score / total;
-  if (r === 1) return { name: '생활법 마스터', emoji: '👑', msg: '주변에서 급할 때 제일 먼저 찾을 사람이에요.' };
-  if (r >= 0.8) return { name: '든든한 고수', emoji: '🛡️', msg: '웬만한 일엔 당황하지 않겠어요.' };
-  if (r >= 0.6) return { name: '제법 아는 사람', emoji: '👍', msg: '헷갈린 문제만 한 번 더 보면 완벽해요.' };
-  if (r >= 0.4) return { name: '조금만 더!', emoji: '📚', msg: '틀린 문제 해설을 보면 금방 늘어요.' };
-  return { name: '지금이 배울 때', emoji: '🌱', msg: '모르면 당하기 쉬운 것들이에요. 해설을 꼭 봐요.' };
+  const lv = r === 1 ? 0 : r >= 0.8 ? 1 : r >= 0.6 ? 2 : r >= 0.4 ? 3 : 4;
+  return { ...tierText(lv), emoji: ['👑', '🛡️', '👍', '📚', '🌱'][lv] };
 }

@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, EMERGENCY, GROUPS, GUIDES, SYNONYMS, UPDATED, type Guide, type Help } from './data';
+import { CATEGORIES, EMERGENCY, GROUPS, GUIDES, SYNONYMS, type Guide, type Help } from './data';
 import { pickQuiz, tier, type Q } from './quiz';
 import { readIncoming, shareGuide, shareQuiz } from './share';
+import { LANGS, catDesc, catName, getLang, grpDesc, grpName, guideTitleIn, helpName, lg, setLang, t, type Lang } from './i18n';
 import logo from './icons/logo.webp';
 
 const ICONS = import.meta.glob('./icons/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
@@ -56,7 +58,7 @@ function call(tel: string) {
 
 function copy(text: string, done: (msg: string) => void) {
   tap();
-  const ok = () => done('주소를 복사했어요. 인터넷 창에 붙여넣어 주세요.');
+  const ok = () => done(t('copied'));
   try {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).then(ok, () => fallback());
@@ -86,9 +88,21 @@ function copy(text: string, done: (msg: string) => void) {
 const byId = new Map(GUIDES.map((g) => [g.id, g]));
 const catById = new Map(CATEGORIES.map((c) => [c.id, c]));
 
-const TEXT = new Map(
-  GUIDES.map((g) => [g.id, (g.title + g.summary + (g.keywords ?? '') + catById.get(g.cat)!.name).replace(/\s+/g, '').toLowerCase()]),
-);
+const TEXT_CACHE: Partial<Record<Lang, Map<string, string>>> = {};
+function textMap(): Map<string, string> {
+  const l = getLang();
+  if (!TEXT_CACHE[l]) {
+    TEXT_CACHE[l] = new Map(
+      GUIDES.map((g) => {
+        const x = lg(g);
+        const c = catById.get(g.cat)!;
+        const extra = l === 'ko' ? '' : x.title + x.summary + x.now.join('') + catName(c.id, c.name);
+        return [g.id, (g.title + g.summary + (g.keywords ?? '') + c.name + extra).replace(/\s+/g, '').toLowerCase()];
+      }),
+    );
+  }
+  return TEXT_CACHE[l]!;
+}
 
 /** 말끝(을/를/했어요…)을 덜어 낸 후보와 동의어까지 넓혀서 찾아요 */
 function expand(tok: string): string[] {
@@ -106,10 +120,11 @@ function searchGuides(q: string): Guide[] {
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
   const ex = toks.map(expand);
   const scored = GUIDES.map((g) => {
-    const t = TEXT.get(g.id)!;
-    let hits = t.includes(whole) ? toks.length + 1 : 0;
-    for (const alts of ex) if (alts.some((a) => t.includes(a))) hits += 1;
-    if (ex.some((alts) => alts.some((a) => g.title.replace(/\s+/g, '').toLowerCase().includes(a)))) hits += 0.5;
+    const tx = textMap().get(g.id)!;
+    let hits = tx.includes(whole) ? toks.length + 1 : 0;
+    for (const alts of ex) if (alts.some((a) => tx.includes(a))) hits += 1;
+    const ttl = lg(g).title.replace(/\s+/g, '').toLowerCase();
+    if (ex.some((alts) => alts.some((a) => ttl.includes(a)))) hits += 0.5;
     return { g, hits };
   }).filter((x) => x.hits > 0);
   scored.sort((a, b) => b.hits - a.hits);
@@ -125,6 +140,12 @@ export default function App() {
     return { name: 'home' };
   });
   const [brief, setBrief] = useState<boolean>(() => load(LS_BRIEF, false));
+  const [lang, setLangState] = useState<Lang>(getLang());
+  const changeLang = (l: Lang) => {
+    tap();
+    setLang(l);
+    setLangState(l);
+  };
   const [saved, setSaved] = useState<string[]>(() => load(LS_SAVED, []));
   const [checks, setChecks] = useState<Record<string, number[]>>(() => load(LS_CHECK, {}));
   const [recent, setRecent] = useState<string[]>(() => load(LS_RECENT, []));
@@ -180,7 +201,7 @@ export default function App() {
     const next = on ? saved.filter((x) => x !== id) : [id, ...saved];
     setSaved(next);
     save(LS_SAVED, next);
-    setToast(on ? '저장함에서 뺐어요' : '저장함에 담았어요. 급할 때 바로 찾을 수 있어요');
+    setToast(on ? t('unsaved') : t('saved'));
   };
 
   const toggleCheck = (gid: string, i: number) => {
@@ -197,7 +218,7 @@ export default function App() {
     delete next[gid];
     setChecks(next);
     save(LS_CHECK, next);
-    setToast('체크를 모두 지웠어요');
+    setToast(t('cleared'));
   };
 
   const toggleBrief = (v: boolean) => {
@@ -208,18 +229,18 @@ export default function App() {
 
 
   return (
-    <div className="app">
+    <div className="app" key={lang}>
       {!isTab && (
         <div className="topbar">
-          <button className="back" onClick={back} aria-label="뒤로가기">
-            <span>‹</span>뒤로
+          <button className="back" onClick={back} aria-label={t('back')}>
+            <span>‹</span>{t('back')}
           </button>
           <button className="home-btn" onClick={() => tab({ name: 'home' })}>
-            ⌂ 홈
+            ⌂ {t('home')}
           </button>
         </div>
       )}
-      {view.name === 'home' && <Home go={go} recent={recent} />}
+      {view.name === 'home' && <Home go={go} recent={recent} lang={lang} onLang={changeLang} />}
       {view.name === 'cat' && <CatPage id={view.id} go={go} />}
       {view.name === 'guide' && (
         <GuidePage
@@ -243,16 +264,16 @@ export default function App() {
       {isTab && (
         <nav className="tabbar">
           <button className={view.name === 'home' ? 'on' : ''} onClick={() => tab({ name: 'home' })}>
-            <span className="ti">⌂</span>홈
+            <span className="ti">⌂</span>{t('home')}
           </button>
           <button className={view.name === 'quiz' ? 'on' : ''} onClick={() => tab({ name: 'quiz' })}>
-            <span className="ti">✎</span>퀴즈
+            <span className="ti">✎</span>{t('quiz')}
           </button>
           <button className={view.name === 'saved' ? 'on' : ''} onClick={() => tab({ name: 'saved' })}>
-            <span className="ti">★</span>저장함{saved.length > 0 && <em>{saved.length}</em>}
+            <span className="ti">★</span>{t('savedTab')}{saved.length > 0 && <em>{saved.length}</em>}
           </button>
           <button className={view.name === 'sos' ? 'on sos' : 'sos'} onClick={() => tab({ name: 'sos' })}>
-            <span className="ti">☎</span>긴급전화
+            <span className="ti">☎</span>{t('sosTab')}
           </button>
         </nav>
       )}
@@ -261,26 +282,46 @@ export default function App() {
   );
 }
 
-function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
+function Home({ go, recent, lang, onLang }: { go: (v: View) => void; recent: string[]; lang: Lang; onLang: (l: Lang) => void }) {
+  const [langOpen, setLangOpen] = useState(false);
   const [q, setQ] = useState('');
   const results = useMemo(() => searchGuides(q), [q]);
 
   return (
     <main className="page home">
+      <button className="lang-btn" onClick={() => setLangOpen(true)} aria-label={t('language')}>
+        🌐 {LANGS.find((x) => x.id === lang)!.label} <span>▾</span>
+      </button>
+      {langOpen && (
+        <Sheet title={t('language')} onClose={() => setLangOpen(false)}>
+          {LANGS.map((x) => (
+            <button
+              key={x.id}
+              className={'sheet-opt' + (x.id === lang ? ' on' : '')}
+              onClick={() => {
+                setLangOpen(false);
+                onLang(x.id);
+              }}
+            >
+              {x.label} {x.id === lang && '✓'}
+            </button>
+          ))}
+        </Sheet>
+      )}
       <header className="hero">
         <img className="hero-logo" src={logo} alt="" />
         <div>
-          <p className="hero-sub">급할 때 꺼내 보는</p>
-          <h1>생활법 SOS</h1>
+          <p className="hero-sub">{t('heroSub')}</p>
+          <h1>{t('appName')}</h1>
         </div>
       </header>
-      <p className="hero-desc">당황스러운 순간, <b>지금 해야 할 일</b>부터 순서대로 알려드려요.</p>
+      <p className="hero-desc" dangerouslySetInnerHTML={{ __html: t('heroDesc') }} />
 
       <div className="search">
         <span className="search-ic">🔍</span>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="무슨 일이 있었나요? (예: 월급 못 받음, 딱지)" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchPh')} />
         {q && (
-          <button className="search-x" onClick={() => setQ('')} aria-label="지우기">
+          <button className="search-x" onClick={() => setQ('')} aria-label="✕">
             ✕
           </button>
         )}
@@ -288,8 +329,8 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
 
       {q ? (
         <section className="sec">
-          <h2 className="sec-t">검색 결과 {results.length}개</h2>
-          {results.length === 0 && <p className="empty">맞는 상황을 못 찾았어요. 다른 말로 찾아보거나 아래 무료 상담(132)을 이용해 보세요.</p>}
+          <h2 className="sec-t">{t('results', { n: results.length })}</h2>
+          {results.length === 0 && <p className="empty">{t('noResult')}</p>}
           <div className="list">
             {results.map((g) => (
               <GuideRow key={g.id} g={g} go={go} />
@@ -301,18 +342,18 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
           <button className="quiz-card" onClick={() => go({ name: 'quiz' })}>
             <span className="qc-ic">⚖️</span>
             <span className="qc-txt">
-              <b>생활법 상식 퀴즈</b>
-              <small>모르면 당하는 10문제, 나는 몇 개 알까?</small>
+              <b>{t('quizTitle')}</b>
+              <small>{t('quizCard')}</small>
             </span>
-            <i>도전</i>
+            <i>{t('dare')}</i>
           </button>
 
-          <h2 className="sec-t big">어떤 일이 생겼나요?</h2>
+          <h2 className="sec-t big">{t('whatHappened')}</h2>
           {GROUPS.map((gr) => (
             <section key={gr.id} className="group" style={{ ['--gc' as string]: gr.color }}>
               <div className="group-h">
-                <b>{gr.name}</b>
-                <small>{gr.desc}</small>
+                <b>{grpName(gr.id, gr.name)}</b>
+                <small>{grpDesc(gr.id, gr.desc)}</small>
               </div>
               <div className="cats">
                 {gr.cats.map((cid) => {
@@ -322,8 +363,8 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
                     <button key={cid} className="cat" onClick={() => go({ name: 'cat', id: cid })}>
                       <img className="cat-ic" src={icon(cid)} alt="" />
                       <span className="cat-txt">
-                        <b>{c.name}</b>
-                        <small>{c.desc}</small>
+                        <b>{catName(c.id, c.name)}</b>
+                        <small>{catDesc(c.id, c.desc)}</small>
                       </span>
                       <em className="cat-n">{n}</em>
                     </button>
@@ -335,7 +376,7 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
 
           {recent.length > 0 && (
             <section className="sec">
-              <h2 className="sec-t">최근 본 상황</h2>
+              <h2 className="sec-t">{t('recent')}</h2>
               <div className="list">
                 {recent
                   .map((id) => byId.get(id))
@@ -349,7 +390,7 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
           )}
 
           <section className="sec">
-            <h2 className="sec-t">많이 찾는 상황</h2>
+            <h2 className="sec-t">{t('popular')}</h2>
             <div className="list">
               {['car-insurer', 'scam-phishing', 'house-before', 'work-minwage', 'family-death'].map((id) => (
                 <GuideRow key={id} g={byId.get(id)!} go={go} />
@@ -361,10 +402,10 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
           <button className="free" onClick={() => call('132')}>
             <span>⚖️</span>
             <div>
-              <b>혼자 판단하기 어렵다면</b>
-              <small>대한법률구조공단 무료 법률상담 132</small>
+              <b>{t('freeT')}</b>
+              <small>{t('freeS')}</small>
             </div>
-            <i>전화</i>
+            <i>{t('call')}</i>
           </button>
         </>
       )}
@@ -374,7 +415,8 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
   );
 }
 
-function GuideRow({ g, go }: { g: Guide; go: (v: View) => void }) {
+function GuideRow({ g: g0, go }: { g: Guide; go: (v: View) => void }) {
+  const g = lg(g0);
   const c = catById.get(g.cat)!;
   return (
     <button className="row" onClick={() => go({ name: 'guide', id: g.id })}>
@@ -397,8 +439,8 @@ function CatPage({ id, go }: { id: string; go: (v: View) => void }) {
     <main className="page">
       <header className="cat-head">
         <img className="cat-big" src={icon(c.id)} alt="" />
-        <h1>{c.name}</h1>
-        <p>{list.length}가지 상황을 정리했어요</p>
+        <h1>{catName(c.id, c.name)}</h1>
+        <p>{t('catCount', { n: list.length })}</p>
       </header>
       <div className="list">
         {list.map((g) => (
@@ -434,52 +476,73 @@ function GuidePage({
   go: (v: View) => void;
   toast: (s: string) => void;
 }) {
+  const g0 = g;
+  g = lg(g0);
   const c = catById.get(g.cat)!;
   const done = checks.length;
+  const [foreign, setForeign] = useState(false);
+  const doShare = async (l?: Lang) => {
+    tap();
+    const r = await shareGuide(g.id, guideTitleIn(l ?? getLang(), g0), l);
+    if (r === 'copied') toast(t('linkCopied'));
+  };
   return (
     <main className="page guide">
       <div className="g-cat" style={{ color: c.color }}>
         <img src={icon(c.id)} alt="" />
-        {c.name}
+        {catName(c.id, c.name)}
       </div>
       <h1 className="g-title">{g.title}</h1>
       <p className="g-sum">{g.summary}</p>
       <div className="g-actions">
         <button className={'save-btn' + (saved ? ' on' : '')} onClick={onSave}>
-          {saved ? '★ 저장됨' : '☆ 저장해두기'}
+          {saved ? t('isSaved') : t('save')}
         </button>
-        <button
-          className="share-btn"
-          onClick={async () => {
-            tap();
-            const r = await shareGuide(g.id, g.title);
-            if (r === 'copied') toast('링크를 복사했어요. 친구에게 붙여넣어 보내세요');
-          }}
-        >
-          ↗ 친구에게 보내기
+        <button className="share-btn" onClick={() => doShare()}>
+          {t('share')}
         </button>
       </div>
+      <button className="foreign-btn" onClick={() => { tap(); setForeign(true); }}>
+        {t('shareForeign')}
+      </button>
+      {foreign && (
+        <Sheet title={t('pickLang')} sub={t('pickLangSub')} onClose={() => setForeign(false)}>
+          {LANGS.filter((x) => x.id !== getLang()).map((x) => (
+            <button
+              key={x.id}
+              className="sheet-opt"
+              onClick={() => {
+                setForeign(false);
+                void doShare(x.id);
+              }}
+            >
+              {x.label}
+              <small>{guideTitleIn(x.id, g0)}</small>
+            </button>
+          ))}
+        </Sheet>
+      )}
 
       <div className="mode" role="tablist">
         <button className={!brief ? 'on' : ''} onClick={() => onBrief(false)}>
-          전체 보기
+          {t('full')}
         </button>
         <button className={brief ? 'on' : ''} onClick={() => onBrief(true)}>
-          ⚡ 30초 핵심만
+          {t('brief')}
         </button>
       </div>
 
       <section className="box now">
         <div className="box-h">
-          <h2>🚨 지금 할 일</h2>
+          <h2>{t('now')}</h2>
           <span className="prog">
             {done}/{g.now.length}
           </span>
         </div>
         {done === g.now.length ? (
-          <p className="hint all">👏 다 했어요! 아래 기한과 도움받을 곳도 확인해요</p>
+          <p className="hint all">{t('allDone')}</p>
         ) : (
-          <p className="hint">👇 끝낸 일은 <b>눌러서 체크</b>해 두세요</p>
+          <p className="hint" dangerouslySetInnerHTML={{ __html: t('hint') }} />
         )}
         <ol className="steps">
           {g.now.map((s, i) => (
@@ -491,13 +554,13 @@ function GuidePage({
         </ol>
         {done > 0 && (
           <button className="reset" onClick={onReset}>
-            ↺ 체크 처음부터 다시
+            {t('reset')}
           </button>
         )}
       </section>
 
       <section className="box dont">
-        <h2>⛔ 이건 하지 마세요</h2>
+        <h2>{t('dont')}</h2>
         <ul>
           {(brief ? g.dont.slice(0, 2) : g.dont).map((s, i) => (
             <li key={i}>{s}</li>
@@ -507,7 +570,7 @@ function GuidePage({
 
       {g.deadlines && (
         <section className="box deadline">
-          <h2>⏰ 놓치면 안 되는 기한</h2>
+          <h2>{t('deadlines')}</h2>
           <ul>
             {g.deadlines.map((s, i) => (
               <li key={i}>{s}</li>
@@ -518,7 +581,7 @@ function GuidePage({
 
       {!brief && g.docs && (
         <section className="box">
-          <h2>📂 챙겨둘 서류·증거</h2>
+          <h2>{t('docs')}</h2>
           <ul className="chips">
             {g.docs.map((s, i) => (
               <li key={i}>{s}</li>
@@ -529,7 +592,7 @@ function GuidePage({
 
       {!brief && g.next && (
         <section className="box">
-          <h2>➡️ 그다음 순서</h2>
+          <h2>{t('next')}</h2>
           <ul>
             {g.next.map((s, i) => (
               <li key={i}>{s}</li>
@@ -540,7 +603,7 @@ function GuidePage({
 
       {!brief && g.tips && (
         <section className="box tip">
-          <h2>💡 알아두면 좋아요</h2>
+          <h2>{t('tips')}</h2>
           <ul>
             {g.tips.map((s, i) => (
               <li key={i}>{s}</li>
@@ -550,7 +613,7 @@ function GuidePage({
       )}
 
       <section className="box help">
-        <h2>☎️ 도움받을 곳</h2>
+        <h2>{t('help')}</h2>
         {g.help.map((h, i) => (
           <HelpRow key={i} h={h} toast={toast} />
         ))}
@@ -558,24 +621,24 @@ function GuidePage({
 
       {brief && (
         <button className="more-full" onClick={() => onBrief(false)}>
-          서류·그다음 순서·팁까지 전체 보기 ›
+          {t('moreFull')}
         </button>
       )}
 
       <section className="src">
-        <h3>정리한 근거</h3>
+        <h3>{t('sources')}</h3>
         {g.sources.map((s, i) => (
           <button key={i} onClick={() => copy(s.url, toast)}>
-            {s.name} <span>주소 복사</span>
+            {s.name} <span>{t('copyUrl')}</span>
           </button>
         ))}
-        <p>{UPDATED} 기준으로 정리했어요. 법과 제도는 바뀔 수 있으니 중요한 결정 전에는 꼭 해당 기관에 확인하세요.</p>
+        <p>{t('srcNote', { u: t('updated') })}</p>
       </section>
 
       <Banner />
 
       <div className="more">
-        <h3>{c.name}의 다른 상황</h3>
+        <h3>{t('otherIn', { c: catName(c.id, c.name) })}</h3>
         <div className="list">
           {GUIDES.filter((x) => x.cat === g.cat && x.id !== g.id).map((x) => (
             <GuideRow key={x.id} g={x} go={go} />
@@ -583,7 +646,7 @@ function GuidePage({
           {GUIDES.filter((x) => x.cat === g.cat && x.id !== g.id).length === 0 && (
             <button className="row ghost" onClick={() => go({ name: 'home' })}>
               <span className="row-txt">
-                <b>다른 카테고리 보기</b>
+                <b>{t('otherCats')}</b>
               </span>
               <span className="chev">›</span>
             </button>
@@ -599,17 +662,17 @@ function HelpRow({ h, toast }: { h: Help; toast: (s: string) => void }) {
   return (
     <div className="help-row">
       <div className="help-name">
-        <b>{h.name}</b>
+        <b>{helpName(h.name)}</b>
         {h.tel && <small>{h.tel}</small>}
         {!h.tel && h.url && <small>{h.url.replace(/^https?:\/\//, '')}</small>}
       </div>
       {h.tel ? (
         <button className="call" onClick={() => call(h.tel!)}>
-          전화
+          {t('call')}
         </button>
       ) : h.url ? (
         <button className="copy" onClick={() => copy(h.url!, toast)}>
-          주소 복사
+          {t('copyUrl')}
         </button>
       ) : null}
     </div>
@@ -621,16 +684,16 @@ function Saved({ ids, go }: { ids: string[]; go: (v: View) => void }) {
   return (
     <main className="page">
       <header className="tab-head">
-        <h1>저장함</h1>
-        <p>급할 때 바로 꺼내 볼 상황을 모아둬요</p>
+        <h1>{t('savedTab')}</h1>
+        <p>{t('savedSub')}</p>
       </header>
       {list.length === 0 ? (
         <div className="empty-box">
           <div className="empty-ic">☆</div>
-          <b>아직 저장한 상황이 없어요</b>
-          <p>상황 화면에서 "저장해두기"를 누르면 여기에 모여요. 사고 났을 때 저장한 글을 못 찾는 일이 없도록요.</p>
+          <b>{t('savedEmpty')}</b>
+          <p>{t('savedEmptyP')}</p>
           <button className="primary" onClick={() => go({ name: 'home' })}>
-            상황 둘러보기
+            {t('browse')}
           </button>
         </div>
       ) : (
@@ -649,20 +712,23 @@ function Sos({ toast }: { toast: (s: string) => void }) {
   return (
     <main className="page">
       <header className="tab-head">
-        <h1>긴급전화</h1>
-        <p>누르면 바로 전화를 걸 수 있어요</p>
+        <h1>{t('sosTab')}</h1>
+        <p>{t('sosSub')}</p>
       </header>
       <div className="sos-big">
         <button onClick={() => call('112')}>
           <b>112</b>
-          <small>경찰</small>
+          <small>{t('police')}</small>
         </button>
         <button onClick={() => call('119')}>
           <b>119</b>
-          <small>화재·구급</small>
+          <small>{t('fire')}</small>
         </button>
       </div>
+      {getLang() !== 'ko' && <p className="foreign-note">{t('foreignNote')}</p>}
       <section className="box help">
+        <HelpRow h={{ name: '외국인종합안내센터 (다국어)', tel: '1345' }} toast={toast} />
+        <HelpRow h={{ name: '관광통역안내 (24시간 다국어)', tel: '1330' }} toast={toast} />
         {EMERGENCY.slice(2).map((h, i) => (
           <HelpRow key={i} h={h} toast={toast} />
         ))}
@@ -682,18 +748,19 @@ function About() {
   return (
     <main className="page">
       <header className="tab-head">
-        <h1>꼭 읽어주세요</h1>
+        <h1>{t('aboutT')}</h1>
       </header>
       <section className="box">
         <ul>
-          <li>생활법 SOS는 공공기관과 법령에 나온 일반적인 대응 방법을 쉽게 정리한 정보 서비스예요.</li>
-          <li>변호사의 법률 상담이나 법률 자문이 아니에요. 사람마다 상황이 달라 결과도 달라질 수 있어요.</li>
-          <li>중요한 결정(합의, 소송, 서명 등) 전에는 대한법률구조공단(132)이나 전문가에게 꼭 확인하세요.</li>
-          <li>{UPDATED} 기준 내용이에요. 법과 제도는 바뀔 수 있어요.</li>
-          <li>저장함과 체크 기록은 이 기기에만 저장되고, 따로 수집하지 않아요.</li>
+          <li>{t('about1')}</li>
+          <li>{t('about2')}</li>
+          <li>{t('about3')}</li>
+          <li>{t('about4', { u: t('updated') })}</li>
+          <li>{t('about5')}</li>
+          {getLang() !== 'ko' && <li>{t('about6')}</li>}
         </ul>
       </section>
-      <p className="contact">문의: zzebi.studio@gmail.com</p>
+      <p className="contact">{t('contact')}: zzebi.studio@gmail.com</p>
     </main>
   );
 }
@@ -701,7 +768,7 @@ function About() {
 function Notice({ go }: { go: (v: View) => void }) {
   return (
     <button className="notice" onClick={() => go({ name: 'about' })}>
-      이 앱은 일반적인 정보 안내이며 법률 자문이 아니에요. 자세히 보기 ›
+      {t('notice')}
     </button>
   );
 }
@@ -717,7 +784,7 @@ function Banner() {
   if (failed || !bannerSupported()) return null;
   return (
     <div className="ad-slot">
-      <span className="ad-label">광고</span>
+      <span className="ad-label">{t('ad')}</span>
       <div ref={ref} className="ad-inner" />
     </div>
   );
@@ -753,27 +820,25 @@ function QuizPage({ friend, go, toast }: { friend?: number; go: (v: View) => voi
     return (
       <main className="page quiz">
         <header className="tab-head">
-          <h1>생활법 상식 퀴즈</h1>
-          <p>모르면 당하는 것들, 10문제로 확인해요</p>
+          <h1>{t('quizTitle')}</h1>
+          <p>{t('quizSub')}</p>
         </header>
         {friend !== undefined && (
           <div className="dare">
-            <b>📩 친구의 도전장이 왔어요!</b>
-            <p>
-              친구는 10문제 중 <em>{friend}개</em> 맞혔어요. 이길 수 있을까요?
-            </p>
+            <b>{t('dareIn')}</b>
+            <p dangerouslySetInnerHTML={{ __html: t('dareScore', { n: friend }) }} />
           </div>
         )}
         <div className="quiz-intro">
           <div className="qi-big">⚖️</div>
           <ul>
-            <li>교통사고·월급·전세·사기 등에서 나온 10문제</li>
-            <li>문제마다 바로 해설을 보여드려요</li>
-            <li>다 풀면 친구에게 도전장을 보낼 수 있어요</li>
+            <li>{t('qi1')}</li>
+            <li>{t('qi2')}</li>
+            <li>{t('qi3')}</li>
           </ul>
-          {best >= 0 && <p className="best">내 최고 기록: {best}/10</p>}
+          {best >= 0 && <p className="best">{t('best', { n: best })}</p>}
           <button className="primary big" onClick={start}>
-            {friend !== undefined ? '도전 받아들이기' : '퀴즈 시작하기'}
+            {friend !== undefined ? t('acceptDare') : t('startQuiz')}
           </button>
         </div>
         <Notice go={go} />
@@ -784,20 +849,20 @@ function QuizPage({ friend, go, toast }: { friend?: number; go: (v: View) => voi
   // 결과
   if (answers.length === qs.length) {
     const score = answers.filter(Boolean).length;
-    const t = tier(score);
+    const tr = tier(score);
     const wrong = qs.filter((_, i) => !answers[i]);
     return (
       <main className="page quiz">
         <div className="result">
-          <div className="r-emoji">{t.emoji}</div>
+          <div className="r-emoji">{tr.emoji}</div>
           <p className="r-score">
             <b>{score}</b>/10
           </p>
-          <h2>{t.name}</h2>
-          <p className="r-msg">{t.msg}</p>
+          <h2>{tr.name}</h2>
+          <p className="r-msg">{tr.msg}</p>
           {friend !== undefined && (
             <p className="r-vs">
-              {score > friend ? `🎉 친구(${friend}개)를 이겼어요!` : score === friend ? `🤝 친구와 동점이에요 (${friend}개)` : `😅 친구(${friend}개)에게 졌어요. 다시 도전!`}
+              {score > friend ? t('won', { n: friend }) : score === friend ? t('tie', { n: friend }) : t('lost', { n: friend })}
             </p>
           )}
           <button
@@ -805,29 +870,29 @@ function QuizPage({ friend, go, toast }: { friend?: number; go: (v: View) => voi
             onClick={async () => {
               tap();
               const r = await shareQuiz(score);
-              if (r === 'copied') toast('도전장 링크를 복사했어요. 친구에게 붙여넣어 보내세요');
+              if (r === 'copied') toast(t('dareCopied'));
             }}
           >
-            👥 친구도 아는지 확인하기
+            {t('checkFriend')}
           </button>
           <button className="ghost-btn" onClick={start}>
-            다시 풀기 (새 문제)
+            {t('retry')}
           </button>
         </div>
 
         {wrong.length > 0 && (
           <section className="sec">
-            <h2 className="sec-t">틀린 문제 다시 보기</h2>
+            <h2 className="sec-t">{t('wrongTitle')}</h2>
             {wrong.map((q, i) => (
               <div key={i} className="wrong">
                 <b>{q.q}</b>
                 <p>
-                  정답: <em>{q.o[q.a]}</em>
+                  {t('answer')}: <em>{q.o[q.a]}</em>
                 </p>
                 <p className="w-e">{q.e}</p>
                 {byId.get(q.g) && (
                   <button className="w-link" onClick={() => go({ name: 'guide', id: q.g })}>
-                    관련 상황 자세히: {byId.get(q.g)!.title} ›
+                    {t('related')}: {lg(byId.get(q.g)!).title} ›
                   </button>
                 )}
               </div>
@@ -877,7 +942,7 @@ function QuizPage({ friend, go, toast }: { friend?: number; go: (v: View) => voi
       </div>
       {answered && (
         <div className={'q-exp ' + (right ? 'ok' : 'no')}>
-          <b>{right ? '⭕ 정답이에요!' : '❌ 아쉬워요'}</b>
+          <b>{right ? t('right') : t('wrong')}</b>
           <p>{q.e}</p>
           <button
             className="primary big"
@@ -889,10 +954,25 @@ function QuizPage({ friend, go, toast }: { friend?: number; go: (v: View) => voi
               window.scrollTo(0, 0);
             }}
           >
-            {idx + 1 === qs.length ? '결과 보기' : '다음 문제'}
+            {idx + 1 === qs.length ? t('seeResult') : t('nextQ')}
           </button>
         </div>
       )}
     </main>
+  );
+}
+
+function Sheet({ title, sub, onClose, children }: { title: string; sub?: string; onClose: () => void; children: ReactNode }) {
+  return (
+    <div className="sheet-bg" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        <h3>{title}</h3>
+        {sub && <p className="sheet-sub">{sub}</p>}
+        <div className="sheet-list">{children}</div>
+        <button className="ghost-btn" onClick={onClose}>
+          {t('cancel')}
+        </button>
+      </div>
+    </div>
   );
 }
