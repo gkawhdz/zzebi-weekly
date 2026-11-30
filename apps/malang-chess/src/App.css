@@ -451,3 +451,12 @@ html { font-size: 17px; }
 .mm-item.on { background: #ffe9f0; border-color: #e88aa8; box-shadow: 0 3px 0 #c5607f; }
 .mm-check { font-style: normal; color: #e0567f; font-weight: 900; }
 .mm-item:active { transform: translateY(2px); box-shadow: 0 1px 0 #a47a52; }
+
+/* ===== 배경음 메뉴: 버튼과 같은 크기로 아래로 내려오기 ===== */
+.music-menu { border: 0; border-image: none; padding: 0; min-width: 0; width: 54px; top: calc(68px + env(safe-area-inset-top)); left: max(10px, calc(50% - 230px)); gap: 8px; filter: none; animation: none; }
+.mm-item { width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; opacity: .55; filter: drop-shadow(0 4px 0 rgba(70,40,20,.45)); animation: mmdrop2 .22s cubic-bezier(.3,1.5,.5,1) both; }
+.mm-item + .mm-item { animation-delay: .05s; }
+.mm-item img { width: 100%; height: 100%; }
+.mm-item.on { opacity: 1; background: none; box-shadow: 0 0 0 3px #fff, 0 0 10px 4px #ff9fc0; }
+.mm-item:active { transform: scale(.9); box-shadow: none; }
+@keyframes mmdrop2 { from { transform: translateY(-30px) scale(.6); opacity: 0; } }

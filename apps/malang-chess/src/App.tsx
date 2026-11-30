@@ -144,17 +144,12 @@ export default function App() {
           {musicMenu && (
             <>
               <div className="music-dim" onClick={() => setMusicMenu(false)} />
-              <div className="music-menu" role="menu">
-                <p className="mm-title">배경음</p>
-                <button role="menuitemradio" aria-checked={save.bgm ?? true} className={(save.bgm ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setBgm(true)}>
+              <div className="music-menu" role="menu" aria-label="배경음">
+                <button role="menuitemradio" aria-checked={save.bgm ?? true} aria-label="배경음 켜기" className={(save.bgm ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setBgm(true)}>
                   <img src={art.mus_on} alt="" />
-                  <b>켜기</b>
-                  {(save.bgm ?? true) && <i className="mm-check">✔</i>}
                 </button>
-                <button role="menuitemradio" aria-checked={!(save.bgm ?? true)} className={!(save.bgm ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setBgm(false)}>
+                <button role="menuitemradio" aria-checked={!(save.bgm ?? true)} aria-label="배경음 끄기" className={!(save.bgm ?? true) ? 'mm-item on' : 'mm-item'} onClick={() => setBgm(false)}>
                   <img src={art.mus_off} alt="" />
-                  <b>끄기</b>
-                  {!(save.bgm ?? true) && <i className="mm-check">✔</i>}
                 </button>
               </div>
             </>
