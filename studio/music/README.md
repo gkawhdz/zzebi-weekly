@@ -1,3 +1,11 @@
+# ★★ 2026-12-01부터: 배경음 = Claude가 직접 합성한 '이달의 곡' (사장님 지시)
+- "이제 그냥 너가 만든 음악으로 쓰자. 음악은 한 달에 한 번 바꾸는 식으로, 옷 스타일 분위기에 맞게"
+- 곡 파일: studio/music/monthly/<YYYY-MM>.mp3 (3분, tools/real/make_bgm.py 로 직접 합성 → 저작권·Content ID 걱정 없음)
+- 달별 분위기: studio/music/monthly/plan.json (mood·bpm·이유). 12월=cozy 96bpm(니트·타탄·코트 포근함)
+- 도구는 그대로: `python3 tools/song_bgm.py <영상.mp4> <출력.mp4> --tag "..."` → 자동으로 이달의 곡을 씀. 그 달 곡이 없으면 plan.json 대로 자동 생성(생성되면 커밋·푸시).
+- 새 달이 되기 전(매달 말) 다음 달 옷 분위기를 보고 plan.json 에 한 줄 추가하고, 첫 영상 때 사장님께 "이달의 곡" 미리듣기를 보여드림.
+- song1~3(사장님 AI 노래)·인스타 오디오 라이브러리·외부 음원은 쓰지 않음. song3 은 영구 금지.
+
 # ⛔ song3.mp3 사용 금지 (2026-12-01): 유튜브 Content ID에 "Sweet Kiss - AtlasAudio"(We Are Era Music AB)로 잡혀 11/29 쇼츠가 전 세계 차단됨. 1→2→1 순번만. 유튜브용은 가능하면 tools/real/make_bgm.py(직접 합성)를 쓸 것.
 
 # ★ 배경음 = 사장님 노래 3곡 돌려쓰기 (2026-11-21 사장님 지시: "이거 3개 돌아가면서 써줘")

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""사장님 노래 3곡 돌려쓰기 배경음 (2026-11-21 사장님 지시: "이거 3개 돌아가면서 써줘")
+"""★ 2026-12-01 사장님 지시: 배경음은 Claude가 직접 합성한 '이달의 곡'만 씁니다(한 달에 한 곡, 그 달 옷 분위기에 맞게).
+  - 기본: studio/music/monthly/<YYYY-MM>.mp3 (없으면 monthly/plan.json 의 mood·bpm 으로 make_bgm.py 가 자동 생성 → 커밋·푸시)
+  - song1~3(사장님 AI 노래)은 더 이상 기본으로 쓰지 않음. song3 은 유튜브 Content ID 차단으로 영구 금지.
+(이전 설명) 사장님 노래 3곡 돌려쓰기 배경음 (2026-11-21 사장님 지시: "이거 3개 돌아가면서 써줘")
 모든 릴스(트렌드·셀럽 스냅 해부·안전장치·긴급대응)의 배경음은 make_bgm.py·chill_bgm.py 대신 이 도구로 넣습니다.
 
 사용:
@@ -32,16 +35,32 @@ def best_start(song, need):
     s = lo + int(np.argmax(c[lo:hi + 1]))
     return float(s)
 
+def monthly_track():
+    ym = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime("%Y-%m")
+    f = os.path.join(MUSIC, "monthly", f"{ym}.mp3")
+    if not os.path.exists(f):
+        plan = json.load(open(os.path.join(MUSIC, "monthly", "plan.json")))
+        m = plan["months"].get(ym, plan["fallback"])
+        wav = f + ".wav"
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "real", "make_bgm.py"), "180", wav, str(m["bpm"]), m["mood"]], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-b:a", "192k", f], check=True)
+        os.remove(wav)
+        print(f"이달의 곡 새로 생성: {f} ({m['mood']} {m['bpm']}bpm) → git add·커밋·푸시하세요")
+    return ym
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("src"); ap.add_argument("out")
     ap.add_argument("--tag", default=""); ap.add_argument("--song", type=int); ap.add_argument("--no-log", action="store_true")
     a = ap.parse_args()
     rot = json.load(open(ROT)) if os.path.exists(ROT) else {"next": 1, "log": []}
-    n = a.song or rot["next"]
     ex = set(rot.get("exclude", []))
-    while n in ex: n = n % 3 + 1
-    assert n not in ex, f"song{n} 사용 금지(rotation.json exclude)"
-    song = os.path.join(MUSIC, f"song{n}.mp3"); assert os.path.exists(song), song
+    if a.song:
+        n = a.song
+        assert n not in ex, f"song{n} 사용 금지(rotation.json exclude)"
+        song = os.path.join(MUSIC, f"song{n}.mp3"); assert os.path.exists(song), song
+    else:
+        n = monthly_track()
+        song = os.path.join(MUSIC, "monthly", f"{n}.mp3")
     D = dur(a.src); st = best_start(song, D)
     af = (f"atrim=start={st:.2f}:duration={D:.2f},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.3,"
           f"afade=t=out:st={max(0, D - 1.6):.2f}:d=1.6,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,"
@@ -52,11 +71,7 @@ def main():
     mv = [l.split("max_volume:")[1].strip() for l in mv.splitlines() if "max_volume" in l]
     if not a.no_log:
         rot["log"] = ([{"at": datetime.datetime.now().isoformat(timespec="minutes"), "song": n, "start": st, "tag": a.tag}] + rot.get("log", []))[:60]
-        if not a.song:
-            nx = n % 3 + 1
-            while nx in ex: nx = nx % 3 + 1
-            rot["next"] = nx
         json.dump(rot, open(ROT, "w"), ensure_ascii=False, indent=1)
-    print(f"done {a.out} song{n} from {st:.0f}s len {D:.1f}s max_volume {mv[0] if mv else '?'}")
+    print(f"done {a.out} {'song'+str(n) if a.song else 'monthly '+n} from {st:.0f}s len {D:.1f}s max_volume {mv[0] if mv else '?'}")
 
 if __name__ == "__main__": main()
