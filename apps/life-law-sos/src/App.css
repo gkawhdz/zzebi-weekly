@@ -864,3 +864,29 @@ button {
 .sheet-opt { align-items: center; text-align: center; }
 .tabbar button, .sos-big button { align-items: center; }
 .quiz-ad { margin-top: 28px; }
+
+/* ───── 하단 메뉴: 눈에 잘 띄게 ───── */
+.tabbar {
+  background: #fffdf9 !important;
+  border-top: 2px solid #e3d9c9 !important;
+  box-shadow: 0 -6px 18px rgba(60, 45, 20, 0.14);
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+  gap: 6px;
+}
+.tabbar button {
+  padding: 6px 2px 5px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #6b665e !important;
+  gap: 1px;
+  transition: background .15s;
+}
+.tabbar img.ti { width: 36px; height: 36px; object-fit: contain; opacity: .85; transition: transform .15s, opacity .15s; }
+.tabbar button.on { background: #fff1d1; color: #b4560a !important; box-shadow: inset 0 0 0 1.5px #f3c876; }
+.tabbar button.on img.ti { opacity: 1; transform: scale(1.12) translateY(-1px); }
+.tabbar button.sos { color: #d7333c !important; }
+.tabbar button.sos.on { background: #ffe5e5; box-shadow: inset 0 0 0 1.5px #f5a3a3; }
+.tabbar button:active { transform: scale(.95); }
+.tabbar em { top: 2px; left: calc(50% + 10px); }
+.app { padding-bottom: 96px; }

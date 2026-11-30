@@ -264,16 +264,16 @@ export default function App() {
       {isTab && (
         <nav className="tabbar">
           <button className={view.name === 'home' ? 'on' : ''} onClick={() => tab({ name: 'home' })}>
-            <span className="ti">⌂</span>{t('home')}
+            <img className="ti" src={icon('tab-home')} alt="" />{t('home')}
           </button>
           <button className={view.name === 'quiz' ? 'on' : ''} onClick={() => tab({ name: 'quiz' })}>
-            <span className="ti">✎</span>{t('quiz')}
+            <img className="ti" src={icon('tab-quiz')} alt="" />{t('quiz')}
           </button>
           <button className={view.name === 'saved' ? 'on' : ''} onClick={() => tab({ name: 'saved' })}>
-            <span className="ti">★</span>{t('savedTab')}{saved.length > 0 && <em>{saved.length}</em>}
+            <img className="ti" src={icon('tab-saved')} alt="" />{t('savedTab')}{saved.length > 0 && <em>{saved.length}</em>}
           </button>
           <button className={view.name === 'sos' ? 'on sos' : 'sos'} onClick={() => tab({ name: 'sos' })}>
-            <span className="ti">☎</span>{t('sosTab')}
+            <img className="ti" src={icon('tab-sos')} alt="" />{t('sosTab')}
           </button>
         </nav>
       )}
