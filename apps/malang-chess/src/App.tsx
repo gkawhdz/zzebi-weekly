@@ -27,7 +27,7 @@ import Power from './Power';
 import { initSound, setBgmOn, setBgmScene, sfx } from './sound';
 import { haptic, setHapticOn } from './haptic';
 import { attachBottomBanner, bannerSupported, preloadReward, showReward } from './ads';
-import { getOperationalEnvironment } from '@apps-in-toss/web-framework';
+import { SafeArea, getOperationalEnvironment } from '@apps-in-toss/web-framework';
 
 /** 토스 앱 안인지. 토스 안에서는 토스 상단바에 뒤로가기가 있어서 우리 버튼을 숨겨요. */
 const IN_TOSS = (() => {
@@ -38,8 +38,21 @@ const IN_TOSS = (() => {
   }
 })();
 
+// 토스 게임 화면에는 토스 뒤로가기가 없어서 앱 뒤로가기를 항상 보여줘요.
+// 오른쪽 위 ··· ✕ 버튼과 상태바를 피해 화면을 그만큼 내려요.
+if (IN_TOSS) {
+  let sat = 0;
+  try {
+    sat = SafeArea.get()?.top ?? 0;
+  } catch {
+    sat = 0;
+  }
+  const top = Math.max(sat, 24) + 52;
+  document.documentElement.style.setProperty('--top', `${top}px`);
+  document.documentElement.style.setProperty('--top-pad', `${top}px`);
+}
+
 function BackButton() {
-  if (IN_TOSS) return null;
   return (
     <button className="back-btn" aria-label="뒤로" onClick={() => history.back()}>
       ‹
@@ -78,9 +91,10 @@ export default function App() {
     const onTap = (e: Event) => {
       const t = e.target as HTMLElement | null;
       if (!t || t.closest('.board')) return;
-      if (t.closest('button, a, .art-tile, [role="button"]')) {
+      // 모든 메뉴·버튼·타일·말풍선·등급 리본을 누르면 '뽁' 소리 + 톡 진동
+      if (t.closest('button, a, .art-tile, [role="button"], .bubble, .ribbon, .lv, .mm-item, .share-btn, .power-entry')) {
         sfx('pop', 0.7);
-        haptic('tickWeak');
+        haptic('tap');
       }
     };
     document.addEventListener('click', onTap, true);
@@ -192,7 +206,7 @@ export default function App() {
           </div>
         </div>
       )}
-      {showHud && <HintHud n={save.hints ?? 0} compact={view.name === 'play' || view.name === 'daily' || view.name === 'challenge'} />}
+      {showHud && <HintHud n={save.hints ?? 0} compact={view.name !== 'home'} />}
       {view.name === 'home' && (
         <>
           <button className="mute-btn" onClick={() => setMusicMenu((o) => !o)} aria-label="배경음 설정" aria-expanded={musicMenu}>
