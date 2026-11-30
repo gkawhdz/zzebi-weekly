@@ -351,8 +351,15 @@ function Levels(p: { save: Save; onPick: (lv: number) => void }) {
                     onClick={() => p.onPick(lv)}
                     aria-label={`레벨 ${lv}${done ? ' 클리어' : open ? '' : ' 잠김'}`}
                   >
-                    {open ? lv : '🔒'}
-                    {isBoss(lv) && open && <i className="crown">👑</i>}
+                    {open ? (
+                      <span className="lv-num">{lv}</span>
+                    ) : isBoss(lv) ? (
+                      <img className="lv-devil-big" src={art.devil} alt="보스" />
+                    ) : (
+                      <img className="lv-lock" src={art.lock} alt="" />
+                    )}
+                    {isBoss(lv) && open && <img className="lv-devil" src={art.devil} alt="보스" />}
+                    {isBoss(lv) && !open && <img className="lv-lock-mini" src={art.lock} alt="" />}
                   </button>
                 );
               })}

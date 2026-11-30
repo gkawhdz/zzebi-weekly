@@ -7,10 +7,10 @@ import { showReward } from './ads';
 import type { Side } from './sprites';
 import art from './art';
 
-const DIFFS: { key: Difficulty; name: string; desc: string }[] = [
-  { key: 'easy', name: '말랑 로봇', desc: '쉬움 · 가끔 실수해요' },
-  { key: 'normal', name: '반짝 로봇', desc: '보통 · 두 수 앞을 봐요' },
-  { key: 'hard', name: '마스터 로봇', desc: '어려움 · 세 수 앞을 봐요' },
+const DIFFS: { key: Difficulty; name: string; desc: string; icon: string }[] = [
+  { key: 'easy', name: '말랑 로봇', desc: '쉬움 · 가끔 실수해요', icon: art.r_easy },
+  { key: 'normal', name: '반짝 로봇', desc: '보통 · 두 수 앞을 봐요', icon: art.r_normal },
+  { key: 'hard', name: '마스터 로봇', desc: '어려움 · 세 수 앞을 봐요', icon: art.r_hard },
 ];
 
 let worker: Worker | null = null;
@@ -42,8 +42,11 @@ export function VsSetup(p: { onStart: (d: Difficulty, side: Side) => void }) {
         <div className="choice-list">
           {DIFFS.map((d) => (
             <button key={d.key} className={`choice${diff === d.key ? ' on' : ''}`} onClick={() => setDiff(d.key)}>
-              <b>{d.name}</b>
-              <small>{d.desc}</small>
+              <img className="choice-ic" src={d.icon} alt="" />
+              <span className="choice-tx">
+                <b>{d.name}</b>
+                <small>{d.desc}</small>
+              </span>
             </button>
           ))}
         </div>
@@ -51,12 +54,13 @@ export function VsSetup(p: { onStart: (d: Difficulty, side: Side) => void }) {
         <div className="choice-row">
           {(
             [
-              ['w', '흰색'],
-              ['b', '검은색'],
-              ['r', '랜덤'],
+              ['w', '흰색', art.k_white],
+              ['b', '검은색', art.k_black],
+              ['r', '랜덤', art.dice],
             ] as const
-          ).map(([k, n]) => (
+          ).map(([k, n, ic]) => (
             <button key={k} className={`choice${side === k ? ' on' : ''}`} onClick={() => setSide(k)}>
+              <img className="side-ic" src={ic} alt="" />
               <b>{n}</b>
             </button>
           ))}
