@@ -19,6 +19,7 @@ import Tutorial from './Tutorial';
 import { VsGame, VsSetup } from './Vs';
 import type { Difficulty } from './engine';
 import { STAGE_TALK, TIPS } from './tips';
+import { BossBar, BossDown, BossIntro } from './Boss';
 import { initSound, setBgmOn, setBgmScene, sfx } from './sound';
 import { attachBottomBanner, bannerSupported, preloadReward, showReward } from './ads';
 import { getOperationalEnvironment } from '@apps-in-toss/web-framework';
@@ -135,7 +136,7 @@ export default function App() {
   return (
     <>
       {view.name !== 'home' && <BackButton />}
-      {showHud && <HintHud n={save.hints ?? 0} />}
+      {showHud && <HintHud n={save.hints ?? 0} compact={view.name === 'play' || view.name === 'daily'} />}
       {view.name === 'home' && (
         <>
           <button className="mute-btn" onClick={() => setMusicMenu((o) => !o)} aria-label="배경음 설정" aria-expanded={musicMenu}>
@@ -201,6 +202,7 @@ export default function App() {
         key={`lv${view.lv}`}
         title={`레벨 ${view.lv}`}
         boss={isBoss(view.lv)}
+        lv={view.lv}
         puzzle={LEVELS[view.lv - 1]}
         onClear={() => update((s) => ({ ...s, cleared: Math.max(s.cleared, view.lv) }))}
         clearText={`레벨 ${view.lv} 클리어!`}
@@ -328,7 +330,7 @@ function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () =
   );
 }
 
-function HintHud({ n }: { n: number }) {
+function HintHud({ n, compact }: { n: number; compact?: boolean }) {
   const [pop, setPop] = useState(false);
   const prev = useRef(n);
   useEffect(() => {
@@ -341,7 +343,7 @@ function HintHud({ n }: { n: number }) {
     prev.current = n;
   }, [n]);
   return (
-    <div className={`hint-hud${pop ? ' pop' : ''}`} style={{ backgroundImage: `url(${art.hud})` }} aria-label={`보너스 힌트 ${n}개`}>
+    <div className={`hint-hud${pop ? ' pop' : ''}${compact ? ' compact' : ''}`} style={{ backgroundImage: `url(${art.hud})` }} aria-label={`보너스 힌트 ${n}개`}>
       <img src={art.bulb} alt="" />
       <b>{n}</b>
     </div>
@@ -463,6 +465,7 @@ function Play(p: {
   next?: () => void;
   save: Save;
   onUseHint: () => void;
+  lv?: number;
 }) {
   const [side, setSide] = useState<Side>('w');
   const [status, setStatus] = useState('intro');
@@ -473,9 +476,31 @@ function Play(p: {
   const [msg, setMsg] = useState('');
   const startStage = useRef(TITLES.indexOf(titleFor(p.save.cleared)));
 
+  // ===== 보스 =====
+  const maxHp = Math.max(1, Math.floor(p.puzzle.moves.split(' ').length / 2));
+  const [introDone, setIntroDone] = useState(!p.boss);
+  const [hp, setHp] = useState(maxHp);
+  const [hitKey, setHitKey] = useState(0);
+  const [bossDead, setBossDead] = useState(false);
+  const endIntro = useCallback(() => setIntroDone(true), []);
+  const hpRef = useRef(maxHp);
+  const onHit = useCallback(() => {
+    if (!p.boss) return;
+    hpRef.current = Math.max(0, hpRef.current - 1);
+    setHp(hpRef.current);
+    setHitKey((k) => k + 1);
+    if (hpRef.current === 0) {
+      setBossDead(true);
+      setTimeout(() => sfx('bossBoom', 1), 120);
+    } else setTimeout(() => sfx('bossHit', 1), 120);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const onSolved = useCallback(() => {
     p.onClear();
-    setClear(true);
+    // 보스는 콰광 터지는 걸 보여준 뒤에 클리어 창을 띄워요
+    if (p.boss) setTimeout(() => setClear(true), 1500);
+    else setClear(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const onWrong = useCallback(() => {
@@ -517,7 +542,7 @@ function Play(p: {
     <main className={`page art-page play${p.boss ? ' boss' : ''}`}>
       <header className="play-head">
         <div className="play-title">
-          {p.boss && <span className="boss-tag">👑 보스</span>}
+          {p.boss && <img className="boss-tag-ic" src={art.devil} alt="보스" />}
           {p.title}
         </div>
         <div className={`turn ${side}`}>
@@ -526,15 +551,23 @@ function Play(p: {
         </div>
       </header>
 
-      <Board
-        puzzle={p.puzzle}
-        hint={hint}
-        resetKey={resetKey}
-        onStatus={setStatus}
-        onSolved={onSolved}
-        onWrong={onWrong}
-        onSide={setSide}
-      />
+      {p.boss && <BossBar hp={hp} max={maxHp} hitKey={hitKey} dead={bossDead} />}
+      {introDone ? (
+        <Board
+          puzzle={p.puzzle}
+          hint={hint}
+          resetKey={resetKey}
+          onStatus={setStatus}
+          onSolved={onSolved}
+          onWrong={onWrong}
+          onSide={setSide}
+          onHit={onHit}
+        />
+      ) : (
+        <div className="board-ph" />
+      )}
+      {p.boss && !introDone && <BossIntro lv={p.lv ?? 0} hp={maxHp} onDone={endIntro} />}
+      {bossDead && <BossDown />}
 
       <div className="status-line" aria-live="polite">
         {status === 'intro' || status === 'opp'
@@ -550,6 +583,11 @@ function Play(p: {
         <button className="btn soft" onClick={() => {
           setHint(0);
           setResetKey((k) => k + 1);
+          if (p.boss && !bossDead) {
+            hpRef.current = maxHp;
+            setHp(maxHp);
+            setHitKey(0);
+          }
         }}>
           ↺ 처음부터
         </button>

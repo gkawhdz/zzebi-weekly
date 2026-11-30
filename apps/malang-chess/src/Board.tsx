@@ -25,10 +25,11 @@ type Props = {
   onSolved: () => void;
   onWrong: () => void;
   onSide: (s: Side) => void;
+  onHit?: () => void;
   resetKey: number;
 };
 
-export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSide, resetKey }: Props) {
+export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSide, onHit, resetKey }: Props) {
   const moves = useMemo(() => puzzle.moves.split(' '), [puzzle]);
   const chessRef = useRef<Chess>(new Chess(puzzle.fen));
   const [pieces, setPieces] = useState<PieceState[]>([]);
@@ -132,6 +133,7 @@ export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSid
     if (ok) {
       commit(m);
       announce(c);
+      onHit?.();
       const nextIdx = idx + 1;
       if (nextIdx >= moves.length || c.isCheckmate()) {
         setStatus('solved');

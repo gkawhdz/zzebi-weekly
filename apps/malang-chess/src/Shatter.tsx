@@ -4,13 +4,13 @@ import { sfx } from './sound';
 import { spriteURL, type Side, type PieceKind } from './sprites';
 
 // 3x3 격자를 살짝 비튼 유리 조각 모양 (퍼센트 좌표)
-const P = [
+export const P = [
   [0, 0], [38, 0], [66, 0], [100, 0],
   [0, 34], [42, 30], [70, 40], [100, 32],
   [0, 68], [30, 64], [62, 72], [100, 66],
   [0, 100], [36, 100], [68, 100], [100, 100],
 ];
-const SHARDS: number[][] = [];
+export const SHARDS: number[][] = [];
 for (let r = 0; r < 3; r++)
   for (let c = 0; c < 3; c++) {
     const a = r * 4 + c;

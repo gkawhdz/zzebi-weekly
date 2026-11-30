@@ -6,6 +6,9 @@ import crashUrl from './sounds/crash.mp3';
 import checkUrl from './sounds/v_check.mp3';
 import mateUrl from './sounds/v_mate.mp3';
 import loseUrl from './sounds/v_lose.mp3';
+import bossAlarmUrl from './sounds/boss_alarm.mp3';
+import bossHitUrl from './sounds/boss_hit.mp3';
+import bossBoomUrl from './sounds/boss_boom.mp3';
 
 let bgm: HTMLAudioElement | null = null;
 let bgmOn = true; // 저장된 설정
@@ -15,7 +18,7 @@ let unlocked = false;
 
 let ctx: AudioContext | null = null;
 const buffers: Record<string, AudioBuffer> = {};
-const fallback: Record<string, string> = { move: moveUrl, pop: popUrl, crash: crashUrl, check: checkUrl, mate: mateUrl, lose: loseUrl };
+const fallback: Record<string, string> = { move: moveUrl, pop: popUrl, crash: crashUrl, check: checkUrl, mate: mateUrl, lose: loseUrl, bossAlarm: bossAlarmUrl, bossHit: bossHitUrl, bossBoom: bossBoomUrl };
 
 function getCtx() {
   if (!ctx) {
@@ -68,6 +71,9 @@ export function initSound(on: boolean) {
     load('check', checkUrl);
     load('mate', mateUrl);
     load('lose', loseUrl);
+    load('bossAlarm', bossAlarmUrl);
+    load('bossHit', bossHitUrl);
+    load('bossBoom', bossBoomUrl);
     sync();
   };
   window.addEventListener('pointerdown', unlock, { capture: true });
@@ -94,7 +100,7 @@ export function pauseForAd(p: boolean) {
   sync();
 }
 
-export type SfxName = 'move' | 'pop' | 'crash' | 'check' | 'mate' | 'lose';
+export type SfxName = 'move' | 'pop' | 'crash' | 'check' | 'mate' | 'lose' | 'bossAlarm' | 'bossHit' | 'bossBoom';
 export function sfx(name: SfxName, vol = 0.8, rate = 1) {
   if (paused) return;
   const c = getCtx();
