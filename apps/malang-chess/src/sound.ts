@@ -75,6 +75,15 @@ export function initSound(on: boolean) {
   };
   window.addEventListener('pointerdown', unlock, { capture: true });
   window.addEventListener('keydown', unlock, { capture: true });
+  // 원스토어 앱이 게임을 멈추라고 할 때(광고·백그라운드)
+  window.addEventListener('one-pause', () => {
+    paused = true;
+    sync();
+  });
+  window.addEventListener('one-resume', () => {
+    paused = false;
+    sync();
+  });
   document.addEventListener('visibilitychange', () => {
     paused = document.hidden;
     sync();

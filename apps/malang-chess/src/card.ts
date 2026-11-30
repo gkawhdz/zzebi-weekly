@@ -161,7 +161,7 @@ export async function makeBragCard(opts: { puzzle: Puzzle; headline: string; cle
   g.fill();
   g.font = '700 32px Galmuri11, sans-serif';
   g.fillStyle = '#fff4d6';
-  g.fillText("토스에서 '말랑말랑 두뇌 체스' 검색!", W / 2, fy + 2);
+  g.fillText(import.meta.env.VITE_PLATFORM === 'one' ? "원스토어에서 '말랑말랑 두뇌 체스' 검색!" : "토스에서 '말랑말랑 두뇌 체스' 검색!", W / 2, fy + 2);
   return cv.toDataURL('image/png');
 }
 
@@ -242,6 +242,6 @@ export async function makePowerCard(opts: { power: number; correct: number; best
   g.fill();
   g.font = '700 32px Galmuri11, sans-serif';
   g.fillStyle = '#5b3a26';
-  g.fillText("너도 재 볼래? 토스에서 '말랑말랑 두뇌 체스'", W / 2, fy + 2);
+  g.fillText(import.meta.env.VITE_PLATFORM === 'one' ? "너도 재 볼래? 원스토어 '말랑말랑 두뇌 체스'" : "너도 재 볼래? 토스에서 '말랑말랑 두뇌 체스'", W / 2, fy + 2);
   return cv.toDataURL('image/png');
 }
