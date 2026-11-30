@@ -230,7 +230,7 @@ export default function App() {
 
   return (
     <div className="app" key={lang}>
-      {!isTab && (
+      {(!isTab || view.name === 'quiz') && (
         <div className="topbar">
           <button className="back" onClick={back} aria-label={t('back')}>
             <span>‹</span>{t('back')}
