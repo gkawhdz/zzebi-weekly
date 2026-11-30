@@ -43,6 +43,14 @@ export const CATEGORIES: Category[] = [
   { id: 'pet', name: '반려동물', emoji: '🐕', desc: '개물림 사고', color: '#a0522d' },
 ];
 
+export type Group = { id: string; name: string; desc: string; color: string; cats: string[] };
+
+export const GROUPS: Group[] = [
+  { id: 'accident', name: '사고·안전', desc: '다치거나 위험할 때', color: '#e8554e', cats: ['car', 'safety', 'medical', 'pet'] },
+  { id: 'money', name: '돈 문제', desc: '빚·사기·환불', color: '#d98a1c', cats: ['debt', 'scam', 'money', 'shop'] },
+  { id: 'life', name: '집·일·가족', desc: '생활 속 분쟁', color: '#2f8f6b', cats: ['house', 'work', 'family', 'online'] },
+];
+
 export const EMERGENCY: Help[] = [
   { name: '경찰 (범죄·사고·보이스피싱)', tel: '112' },
   { name: '119 (화재·구급)', tel: '119' },

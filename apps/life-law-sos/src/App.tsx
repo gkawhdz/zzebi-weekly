@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CATEGORIES, EMERGENCY, GUIDES, UPDATED, type Guide, type Help } from './data';
+import { CATEGORIES, EMERGENCY, GROUPS, GUIDES, UPDATED, type Guide, type Help } from './data';
+import logo from './icons/logo.webp';
+
+const ICONS = import.meta.glob('./icons/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+const icon = (id: string) => ICONS[`./icons/${id}.webp`];
 import { Device, generateHapticFeedback } from '@apps-in-toss/web-framework';
 import './App.css';
 
@@ -184,10 +188,13 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
   return (
     <main className="page home">
       <header className="hero">
-        <p className="hero-sub">급할 때 꺼내 보는</p>
-        <h1>생활법 SOS</h1>
-        <p className="hero-desc">사고·빚·보증금·월급… 당황스러운 순간, 지금 해야 할 일부터 순서대로 알려드려요.</p>
+        <img className="hero-logo" src={logo} alt="" />
+        <div>
+          <p className="hero-sub">급할 때 꺼내 보는</p>
+          <h1>생활법 SOS</h1>
+        </div>
       </header>
+      <p className="hero-desc">당황스러운 순간, <b>지금 해야 할 일</b>부터 순서대로 알려드려요.</p>
 
       <div className="search">
         <span className="search-ic">🔍</span>
@@ -211,20 +218,31 @@ function Home({ go, recent }: { go: (v: View) => void; recent: string[] }) {
         </section>
       ) : (
         <>
-          <section className="sec">
-            <h2 className="sec-t">어떤 일이 생겼나요?</h2>
-            <div className="cats">
-              {CATEGORIES.map((c) => (
-                <button key={c.id} className="cat" onClick={() => go({ name: 'cat', id: c.id })}>
-                  <span className="cat-ic" style={{ background: c.color + '18' }}>
-                    {c.emoji}
-                  </span>
-                  <b>{c.name}</b>
-                  <small>{c.desc}</small>
-                </button>
-              ))}
-            </div>
-          </section>
+          <h2 className="sec-t big">어떤 일이 생겼나요?</h2>
+          {GROUPS.map((gr) => (
+            <section key={gr.id} className="group" style={{ ['--gc' as string]: gr.color }}>
+              <div className="group-h">
+                <b>{gr.name}</b>
+                <small>{gr.desc}</small>
+              </div>
+              <div className="cats">
+                {gr.cats.map((cid) => {
+                  const c = catById.get(cid)!;
+                  const n = GUIDES.filter((g) => g.cat === cid).length;
+                  return (
+                    <button key={cid} className="cat" onClick={() => go({ name: 'cat', id: cid })}>
+                      <img className="cat-ic" src={icon(cid)} alt="" />
+                      <span className="cat-txt">
+                        <b>{c.name}</b>
+                        <small>{c.desc}</small>
+                      </span>
+                      <em className="cat-n">{n}</em>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
 
           {recent.length > 0 && (
             <section className="sec">
@@ -270,8 +288,8 @@ function GuideRow({ g, go }: { g: Guide; go: (v: View) => void }) {
   const c = catById.get(g.cat)!;
   return (
     <button className="row" onClick={() => go({ name: 'guide', id: g.id })}>
-      <span className="row-ic" style={{ background: c.color + '18' }}>
-        {c.emoji}
+      <span className="row-ic" style={{ background: c.color + '14' }}>
+        <img src={icon(c.id)} alt="" />
       </span>
       <span className="row-txt">
         <b>{g.title}</b>
@@ -288,9 +306,7 @@ function CatPage({ id, go }: { id: string; go: (v: View) => void }) {
   return (
     <main className="page">
       <header className="cat-head">
-        <span className="cat-big" style={{ background: c.color + '18' }}>
-          {c.emoji}
-        </span>
+        <img className="cat-big" src={icon(c.id)} alt="" />
         <h1>{c.name}</h1>
         <p>{list.length}가지 상황을 정리했어요</p>
       </header>
@@ -326,7 +342,8 @@ function GuidePage({
   return (
     <main className="page guide">
       <div className="g-cat" style={{ color: c.color }}>
-        {c.emoji} {c.name}
+        <img src={icon(c.id)} alt="" />
+        {c.name}
       </div>
       <h1 className="g-title">{g.title}</h1>
       <p className="g-sum">{g.summary}</p>
