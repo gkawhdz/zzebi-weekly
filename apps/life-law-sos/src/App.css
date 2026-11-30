@@ -737,3 +737,11 @@ button {
 .empty-box, .save-btn.on { border: 1px solid var(--line); }
 .sos-big button { background: #e8554e; }
 .sos-big button + button { background: #e8902a; }
+
+/* 뒤로가기 바 */
+.topbar { position: sticky; top: 0; z-index: 15; display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(239, 233, 223, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.back { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 14px 0 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 16px; font-weight: 800; color: var(--ink); }
+.back span { font-size: 28px; line-height: 1; margin-top: -3px; }
+.back:active, .home-btn:active { transform: scale(0.96); }
+.home-btn { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--sub); }
+.topbar + .page { padding-top: 14px; }

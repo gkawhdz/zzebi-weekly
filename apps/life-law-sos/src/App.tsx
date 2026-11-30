@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, EMERGENCY, GROUPS, GUIDES, UPDATED, type Guide, type Help } from './data';
 import logo from './icons/logo.webp';
 
@@ -87,10 +87,15 @@ export default function App() {
   const [checks, setChecks] = useState<Record<string, number[]>>(() => load(LS_CHECK, {}));
   const [recent, setRecent] = useState<string[]>(() => load(LS_RECENT, []));
   const [toast, setToast] = useState('');
+  const depth = useRef(0);
 
   useEffect(() => {
     if (!history.state?.v) history.replaceState({ v: { name: 'home' } }, '');
-    const onPop = (e: PopStateEvent) => setView((e.state?.v as View) ?? { name: 'home' });
+    const onPop = (e: PopStateEvent) => {
+      depth.current = Math.max(0, depth.current - 1);
+      setView((e.state?.v as View) ?? { name: 'home' });
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -109,6 +114,7 @@ export default function App() {
       save(LS_RECENT, r);
     }
     history.pushState({ v }, '');
+    depth.current += 1;
     setView(v);
     window.scrollTo(0, 0);
   };
@@ -118,6 +124,13 @@ export default function App() {
     setView(v);
     window.scrollTo(0, 0);
   };
+
+  const back = () => {
+    tap();
+    if (depth.current > 0) history.back();
+    else tab({ name: 'home' });
+  };
+  const isTab = view.name === 'home' || view.name === 'saved' || view.name === 'sos';
 
   const toggleSave = (id: string) => {
     tap();
@@ -136,10 +149,19 @@ export default function App() {
     save(LS_CHECK, next);
   };
 
-  const isTab = view.name === 'home' || view.name === 'saved' || view.name === 'sos';
 
   return (
     <div className="app">
+      {!isTab && (
+        <div className="topbar">
+          <button className="back" onClick={back} aria-label="뒤로가기">
+            <span>‹</span>뒤로
+          </button>
+          <button className="home-btn" onClick={() => tab({ name: 'home' })}>
+            ⌂ 홈
+          </button>
+        </div>
+      )}
       {view.name === 'home' && <Home go={go} recent={recent} />}
       {view.name === 'cat' && <CatPage id={view.id} go={go} />}
       {view.name === 'guide' && (
