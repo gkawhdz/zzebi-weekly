@@ -5,10 +5,13 @@ export type Save = {
   streak: number; // 오늘의 퍼즐 연속 일수
   lastDaily: string; // 마지막으로 푼 오늘의 퍼즐 날짜 (YYYY-MM-DD)
   sound: boolean;
+  playsDate: string; // 오늘의 말랑도 날짜
+  playsToday: number; // 오늘 깬 판 수
+  totalClears: number; // 지금까지 깬 판 수 (레벨 + 오늘의 퍼즐)
 };
 
 const KEY = 'malang-chess-save-v1';
-export const EMPTY: Save = { cleared: 0, streak: 0, lastDaily: '', sound: true };
+export const EMPTY: Save = { cleared: 0, streak: 0, lastDaily: '', sound: true, playsDate: '', playsToday: 0, totalClears: 0 };
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);

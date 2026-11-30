@@ -12,7 +12,9 @@ import {
   type Puzzle,
 } from './game';
 import { EMPTY, loadSave, writeSave, type Save } from './store';
-import { spriteURL, type Side } from './sprites';
+import { type Side } from './sprites';
+import { brainURL, type Mood } from './brain';
+import { STAGE_TALK, TIPS } from './tips';
 import './App.css';
 
 type View = { name: 'home' } | { name: 'levels' } | { name: 'play'; lv: number } | { name: 'daily' };
@@ -20,9 +22,13 @@ type View = { name: 'home' } | { name: 'levels' } | { name: 'play'; lv: number }
 export default function App() {
   const [save, setSave] = useState<Save>(EMPTY);
   const [view, setViewState] = useState<View>({ name: 'home' });
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    loadSave().then(setSave);
+    loadSave().then((s) => {
+      setSave(s);
+      setLoaded(true);
+    });
     history.replaceState({ v: { name: 'home' } }, '');
     const onPop = (e: PopStateEvent) => {
       const v = (e.state?.v as View) ?? { name: 'home' };
@@ -41,7 +47,14 @@ export default function App() {
 
   const update = useCallback((fn: (s: Save) => Save) => {
     setSave((prev) => {
-      const next = fn(prev);
+      const today = todayKey();
+      const base = fn(prev);
+      const next = {
+        ...base,
+        playsDate: today,
+        playsToday: (prev.playsDate === today ? prev.playsToday : 0) + 1,
+        totalClears: prev.totalClears + 1,
+      };
       writeSave(next);
       return next;
     });
@@ -84,6 +97,7 @@ export default function App() {
   return (
     <Home
       save={save}
+      loaded={loaded}
       onContinue={() => go({ name: 'play', lv: Math.min(save.cleared + 1, MAX_LEVEL) })}
       onLevels={() => go({ name: 'levels' })}
       onDaily={() => go({ name: 'daily' })}
@@ -91,49 +105,90 @@ export default function App() {
   );
 }
 
-function Home(p: { save: Save; onContinue: () => void; onLevels: () => void; onDaily: () => void }) {
+function Home(p: { save: Save; loaded: boolean; onContinue: () => void; onLevels: () => void; onDaily: () => void }) {
   const t = titleFor(p.save.cleared);
-  const tIdx = TITLES.indexOf(t);
-  const prevUpto = tIdx === 0 ? 0 : TITLES[tIdx - 1].upto;
+  const stage = TITLES.indexOf(t);
+  const prevUpto = stage === 0 ? 0 : TITLES[stage - 1].upto;
   const span = Math.min(t.upto, MAX_LEVEL) - prevUpto;
   const pct = Math.max(4, Math.min(100, ((p.save.cleared - prevUpto) / span) * 100));
-  const doneToday = p.save.lastDaily === todayKey();
+  const today = todayKey();
+  const doneToday = p.save.lastDaily === today;
+  const plays = p.save.playsDate === today ? p.save.playsToday : 0;
   const nextLv = Math.min(p.save.cleared + 1, MAX_LEVEL);
+  const mood: Mood = plays >= 3 ? 'happy' : plays === 0 && p.save.totalClears > 0 ? 'sleepy' : 'normal';
+
+  const [bubble, setBubble] = useState<{ text: string; src?: string } | null>(null);
+  const [squish, setSquish] = useState(0);
+  const tipIdx = useRef(Math.floor(Math.random() * TIPS.length));
+
+  const greet = () => {
+    if (mood === 'sleepy') return '하암… 오늘은 아직 한 판도 안 했어요. 깨워 주세요! 😪';
+    if (mood === 'happy') return '오늘 3판 완료! 머리가 말랑말랑해요 ✨';
+    if (p.save.totalClears === 0) return '안녕하세요! 저는 말랑이예요. 퍼즐을 풀면 제가 무럭무럭 자라요 🌱';
+    return `오늘 ${plays}판 했어요. ${3 - plays}판만 더 하면 오늘 말랑도 100%!`;
+  };
+
+  useEffect(() => {
+    if (!p.loaded) return;
+    const t1 = setTimeout(() => setBubble({ text: greet() }), 400);
+    return () => clearTimeout(t1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.loaded]);
+
+  const poke = () => {
+    setSquish((n) => n + 1);
+    tipIdx.current = (tipIdx.current + 1) % TIPS.length;
+    setBubble(TIPS[tipIdx.current]);
+  };
+  const talkStage = () => setBubble({ text: STAGE_TALK[stage], src: `레벨 ${p.save.cleared} 클리어 · 지금까지 ${p.save.totalClears}판` });
+
   return (
     <main className="page home">
-      <div className="hero">
-        <div className="hero-pieces">
-          {(['n', 'q', 'k', 'b'] as const).map((k, i) => (
-            <img key={k} src={spriteURL(k, i % 2 ? 'b' : 'w', 5)} alt="" style={{ animationDelay: `${i * 0.15}s` }} />
-          ))}
-        </div>
-        <h1>
-          말랑말랑
-          <br />
-          두뇌 체스
-        </h1>
-        <p className="sub">하루 한 문제, 머리가 말랑해지는 체스 퍼즐</p>
-      </div>
-
-      <section className="card me">
-        <div className="badge" style={{ background: t.color }}>
+      <header className="home-top">
+        <h1>말랑말랑 두뇌 체스</h1>
+        <button className="badge" style={{ background: t.color }} onClick={talkStage}>
           {t.icon} {t.name}
-        </div>
-        <div className="lvline">
-          <b>레벨 {p.save.cleared}</b> 클리어
-          <span>
-            {' '}
-            / {MAX_LEVEL}
+        </button>
+      </header>
+
+      <section className={`pet stage${stage} ${mood}`}>
+        {bubble && (
+          <div className="bubble" key={bubble.text} onClick={() => setBubble(null)}>
+            <p>{bubble.text}</p>
+            {bubble.src && <small>{bubble.src}</small>}
+          </div>
+        )}
+        <button className="brain-btn" onClick={poke} aria-label="말랑이 톡 건드리기">
+          <img key={squish} className={squish ? 'brain squish' : 'brain'} src={brainURL(stage, mood)} alt="말랑이" />
+        </button>
+        <div className="shadow" />
+        <p className="pet-hint">말랑이를 톡 눌러 보세요</p>
+      </section>
+
+      <section className="card stats">
+        <div className="stat-row">
+          <span>오늘의 말랑도</span>
+          <span className="dots">
+            {[0, 1, 2].map((i) => (
+              <i key={i} className={i < plays ? 'on' : ''} />
+            ))}
+            <b>{Math.min(plays, 3)}/3판</b>
           </span>
+        </div>
+        <div className="stat-row">
+          <span>
+            성장 <b>레벨 {p.save.cleared}</b>
+            <em> / {MAX_LEVEL}</em>
+          </span>
+          {t.upto < 99999 && (
+            <span className="next">
+              {Math.min(t.upto, MAX_LEVEL)}에서 {TITLES[stage + 1]?.icon} 진화
+            </span>
+          )}
         </div>
         <div className="bar">
           <i style={{ width: `${pct}%`, background: t.color }} />
         </div>
-        {t.upto < 99999 && (
-          <p className="small">
-            레벨 {Math.min(t.upto, MAX_LEVEL)}까지 깨면 {TITLES[tIdx + 1]?.icon} {TITLES[tIdx + 1]?.name}
-          </p>
-        )}
       </section>
 
       <button className="btn primary big" onClick={p.onContinue}>
@@ -154,7 +209,7 @@ function Home(p: { save: Save; onContinue: () => void; onLevels: () => void; onD
       </div>
 
       {/* 하단 배너 광고 자리 (광고 키를 받으면 연결해요) */}
-      <div className="ad-slot" aria-hidden />
+      <div className="banner-slot" id="banner-slot" />
     </main>
   );
 }
@@ -223,6 +278,7 @@ function Play(p: {
   const [clear, setClear] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [msg, setMsg] = useState('');
+  const startStage = useRef(TITLES.indexOf(titleFor(p.save.cleared)));
 
   const onSolved = useCallback(() => {
     p.onClear();
@@ -295,9 +351,21 @@ function Play(p: {
       {clear && (
         <div className="overlay">
           <div className="clear-card">
-            <div className="burst">🎉</div>
-            <h2>{p.clearText}</h2>
-            <p className="small">{titleFor(p.save.cleared).icon} {titleFor(p.save.cleared).name} · 머리가 한층 말랑해졌어요</p>
+            {TITLES.indexOf(titleFor(p.save.cleared)) > startStage.current ? (
+              <>
+                <img className="evolve" src={brainURL(TITLES.indexOf(titleFor(p.save.cleared)), 'happy', 3)} alt="" />
+                <h2>말랑이가 진화했어요!</h2>
+                <p className="small">
+                  {titleFor(p.save.cleared).icon} {titleFor(p.save.cleared).name} 단계가 됐어요 · {p.clearText}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="burst">🎉</div>
+                <h2>{p.clearText}</h2>
+                <p className="small">말랑이가 쑥 자랐어요 · 오늘 {Math.min(p.save.playsToday, 3)}/3판</p>
+              </>
+            )}
             {p.next ? (
               <button className="btn primary big" onClick={p.next}>
                 다음 레벨 도전
