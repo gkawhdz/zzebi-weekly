@@ -20,6 +20,25 @@ import { VsGame, VsSetup } from './Vs';
 import type { Difficulty } from './engine';
 import { STAGE_TALK, TIPS } from './tips';
 import { attachBottomBanner, bannerSupported, preloadReward, showReward } from './ads';
+import { getOperationalEnvironment } from '@apps-in-toss/web-framework';
+
+/** 토스 앱 안인지. 토스 안에서는 토스 상단바에 뒤로가기가 있어서 우리 버튼을 숨겨요. */
+const IN_TOSS = (() => {
+  try {
+    return !!getOperationalEnvironment();
+  } catch {
+    return false;
+  }
+})();
+
+function BackButton() {
+  if (IN_TOSS) return null;
+  return (
+    <button className="back-btn" aria-label="뒤로" onClick={() => history.back()}>
+      ‹
+    </button>
+  );
+}
 import './App.css';
 
 type View =
@@ -73,6 +92,15 @@ export default function App() {
     });
   }, []);
 
+  const screen = renderView();
+  return (
+    <>
+      {view.name !== 'home' && <BackButton />}
+      {screen}
+    </>
+  );
+
+  function renderView() {
   if (view.name === 'puzzle')
     return (
       <PuzzleMenu
@@ -149,6 +177,7 @@ export default function App() {
       onTutorial={() => go({ name: 'tutorial' })}
     />
   );
+  }
 }
 
 function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () => void; onTutorial: () => void }) {
@@ -207,19 +236,19 @@ function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () =
       </section>
 
       <section className="status-panel" style={{ backgroundImage: `url(${art.panel})` }}>
-        <button className="badge" style={{ background: t.color }} onClick={talkStage}>
+        <button className={`ribbon r${stage}`} onClick={talkStage}>
           {t.icon} {t.name}
         </button>
         <div className="sp-row">
           <span>오늘의 말랑도</span>
-          <span className="dots">
+          <span className="hearts">
             {[0, 1, 2].map((i) => (
-              <i key={i} className={i < plays ? 'on' : ''} />
+              <img key={i} src={i < plays ? art.heart_on : art.heart_off} alt="" className={i < plays ? 'on' : ''} />
             ))}
           </span>
         </div>
-        <div className="bar">
-          <i style={{ width: `${pct}%`, background: t.color }} />
+        <div className="pgauge">
+          <i style={{ width: `${pct}%` }} />
         </div>
         <div className="sp-sub">
           레벨 {p.save.cleared} · {t.upto < 99999 ? `${Math.min(t.upto, MAX_LEVEL)}에서 ${TITLES[stage + 1]?.icon} 진화` : '최고 단계!'}

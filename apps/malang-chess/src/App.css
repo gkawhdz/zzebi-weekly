@@ -1,3 +1,5 @@
+@font-face { font-family: 'Galmuri11'; src: url('./fonts/Galmuri11.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Galmuri11'; src: url('./fonts/Galmuri11-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
 :root {
   color-scheme: light only;
   --bg: #fff7ef;
@@ -9,7 +11,7 @@
   --primary: #ff7a59;
   --light: #f7e8cf;
   --dark: #c9a27a;
-  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', system-ui, sans-serif;
+  font-family: 'Galmuri11', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
@@ -225,3 +227,58 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lv.cur { border-color: #d95a3c; }
 .clear-card { border: 4px solid #8a5a3a; box-shadow: 0 6px 0 #6b4a3a; }
 @keyframes zz { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(-8px); opacity: 1; } }
+
+/* ===== 2차 디자인: 그림자·말풍선·게이지·리본·폰트 ===== */
+button { font-family: inherit; }
+.art-page::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 35%, rgba(70,35,20,.28) 100%); z-index: 0; }
+.art-page > * { position: relative; z-index: 1; }
+.art-page > .banner-slot, .art-page > .overlay { position: fixed; z-index: 20; }
+.logo { filter: drop-shadow(0 4px 0 #5b3a26) drop-shadow(0 10px 8px rgba(60,30,15,.45)); }
+.art-tile img, .tile-hero, .pm-brain { filter: drop-shadow(0 5px 0 rgba(70,40,20,.55)) drop-shadow(0 12px 10px rgba(60,30,15,.4)); }
+.art-tile .lbl { background: #fffaf2; border: 3px solid #5b3a26; border-radius: 10px; padding: 3px 8px 4px; box-shadow: 0 3px 0 #5b3a26; margin: 6px auto 0; width: max-content; max-width: 100%; }
+.art-tile b, .art-tile small { text-shadow: none; }
+.art-btn { filter: drop-shadow(0 6px 8px rgba(60,30,15,.45)); }
+.status-panel { filter: drop-shadow(0 6px 8px rgba(60,30,15,.45)); padding-top: 26px; }
+.panel-box, .tut-card, .clear-card, .vs-player { box-shadow: 0 5px 0 #5b3a26, 0 12px 18px rgba(60,30,15,.4); }
+.btn.soft, .btn.hint { box-shadow: 0 4px 0 #5b3a26, 0 10px 14px rgba(60,30,15,.3); }
+.board { box-shadow: 0 0 0 6px #8a6248, 0 8px 0 6px #5b3a26, 0 18px 22px rgba(60,30,15,.45); }
+.title { color: #5b3a26; text-shadow: 0 3px 0 #fff, 0 5px 8px rgba(60,30,15,.35); font-weight: 900; }
+.play-title { text-shadow: 0 2px 0 #fff, 0 4px 6px rgba(60,30,15,.3); }
+.lv { box-shadow: 0 3px 0 #5b3a26, 0 8px 10px rgba(60,30,15,.25); }
+
+/* 말풍선 (도트) */
+.bubble { background: none; border-style: solid; border-width: 20px; border-image: url('./art/bubble9.png') 24 fill / 20px stretch; image-rendering: pixelated; padding: 0 4px; box-shadow: none; filter: drop-shadow(0 6px 6px rgba(60,30,15,.35)); }
+.bubble::after { content: ''; position: absolute; left: 50%; bottom: -36px; margin-left: -18px; width: 36px; height: 24px; border: 0; background: url('./art/bubble_tail.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+.bubble p { font-size: 13.5px; line-height: 1.55; font-weight: 700; color: #4a3428; }
+.bubble small { color: #9a7a62; font-weight: 600; }
+
+/* 하트 말랑도 */
+.hearts { display: inline-flex; gap: 6px; }
+.hearts img { width: 24px; height: 24px; image-rendering: pixelated; }
+.hearts img.on { animation: beat 1.4s ease-in-out infinite; }
+
+/* 도트 게이지 */
+.pgauge { height: 26px; border-style: solid; border-width: 10px; border-image: url('./art/gauge9.png') 16 fill / 10px stretch; image-rendering: pixelated; position: relative; }
+.pgauge i { position: absolute; left: -2px; top: -2px; bottom: -2px; border-radius: 2px; background: repeating-linear-gradient(90deg, #ff8fa8 0 8px, #ffa8bd 8px 16px); box-shadow: inset 0 -3px 0 #e06a86, inset 0 3px 0 #ffd0dc; transition: width .5s; }
+
+/* 리본 등급표 */
+.ribbon { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); border-style: solid; border-width: 10px 14px; border-image-slice: 12 16 fill; border-image-width: 10px 14px; image-rendering: pixelated; background: none; color: #fff; font-weight: 900; font-size: 14px; padding: 0 6px; white-space: nowrap; text-shadow: 0 2px 0 rgba(0,0,0,.35); filter: drop-shadow(0 4px 4px rgba(60,30,15,.4)); }
+.ribbon.r0 { border-image-source: url('./art/ribbon0.png'); }
+.ribbon.r1 { border-image-source: url('./art/ribbon1.png'); }
+.ribbon.r2 { border-image-source: url('./art/ribbon2.png'); }
+.ribbon.r3 { border-image-source: url('./art/ribbon3.png'); }
+.ribbon.r4 { border-image-source: url('./art/ribbon4.png'); }
+
+/* 뒤로가기 (토스 밖에서만) */
+.back-btn { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: max(10px, calc(50% - 230px)); z-index: 30; width: 44px; height: 44px; border-radius: 12px; border: 3px solid #5b3a26; background: #fffaf2; color: #5b3a26; font-size: 30px; line-height: 34px; font-weight: 900; box-shadow: 0 4px 0 #5b3a26, 0 8px 10px rgba(60,30,15,.3); padding: 0 0 4px; }
+.back-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #5b3a26; }
+.play-head, .puzzle-menu .title, .vs-setup .tile-hero, .tut-progress, .levels .title, .vs-head { margin-top: 6px; }
+.levels .title, .puzzle-menu .title { padding-left: 52px; padding-right: 52px; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } }
+
+/* 제목: 흰 글씨 + 진한 테두리로 배경과 분리 */
+.title, .play-title { color: #fff; font-weight: 900; text-shadow: 0 3px 0 #5b3a26, 3px 0 0 #5b3a26, -3px 0 0 #5b3a26, 0 -3px 0 #5b3a26, 2px 2px 0 #5b3a26, -2px 2px 0 #5b3a26, 2px -2px 0 #5b3a26, -2px -2px 0 #5b3a26, 0 8px 10px rgba(60,30,15,.45); letter-spacing: 0.5px; }
+.title { font-size: 24px; }
+.play-actions .btn { font-size: 14px; padding: 12px 8px; }
+.choice-row .choice b { font-size: 14px; }
+.turn { font-size: 13px; }

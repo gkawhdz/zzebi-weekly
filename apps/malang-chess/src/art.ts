@@ -13,7 +13,9 @@ import brain1 from './art/brain1.webp';
 import brain2 from './art/brain2.webp';
 import brain3 from './art/brain3.webp';
 import brain4 from './art/brain4.webp';
+import heart_on from './art/heart_on.png';
+import heart_off from './art/heart_off.png';
 
-const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4 };
+const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off };
 export const BRAINS = [brain0, brain1, brain2, brain3, brain4];
 export default art;

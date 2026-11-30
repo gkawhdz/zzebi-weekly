@@ -51,7 +51,7 @@ export function VsSetup(p: { onStart: (d: Difficulty, side: Side) => void }) {
         <div className="choice-row">
           {(
             [
-              ['w', '흰색 (먼저)'],
+              ['w', '흰색'],
               ['b', '검은색'],
               ['r', '랜덤'],
             ] as const
@@ -203,7 +203,7 @@ export function VsGame(p: { diff: Difficulty; side: Side; onEnd: (win: boolean) 
           ↺ 새 게임
         </button>
         <button className="btn hint" onClick={undo} disabled={thinking || adBusy || c.history().length < 2 || !!result}>
-          {adBusy ? '광고 불러오는 중…' : '▶ 광고 보고 한 수 무르기'}
+          {adBusy ? '광고 불러오는 중…' : '▶ 광고 보고 무르기'}
         </button>
       </div>
       {result && (
