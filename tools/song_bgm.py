@@ -38,6 +38,9 @@ def main():
     a = ap.parse_args()
     rot = json.load(open(ROT)) if os.path.exists(ROT) else {"next": 1, "log": []}
     n = a.song or rot["next"]
+    ex = set(rot.get("exclude", []))
+    while n in ex: n = n % 3 + 1
+    assert n not in ex, f"song{n} 사용 금지(rotation.json exclude)"
     song = os.path.join(MUSIC, f"song{n}.mp3"); assert os.path.exists(song), song
     D = dur(a.src); st = best_start(song, D)
     af = (f"atrim=start={st:.2f}:duration={D:.2f},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.3,"
@@ -49,7 +52,10 @@ def main():
     mv = [l.split("max_volume:")[1].strip() for l in mv.splitlines() if "max_volume" in l]
     if not a.no_log:
         rot["log"] = ([{"at": datetime.datetime.now().isoformat(timespec="minutes"), "song": n, "start": st, "tag": a.tag}] + rot.get("log", []))[:60]
-        if not a.song: rot["next"] = n % 3 + 1
+        if not a.song:
+            nx = n % 3 + 1
+            while nx in ex: nx = nx % 3 + 1
+            rot["next"] = nx
         json.dump(rot, open(ROT, "w"), ensure_ascii=False, indent=1)
     print(f"done {a.out} song{n} from {st:.0f}s len {D:.1f}s max_volume {mv[0] if mv else '?'}")
 

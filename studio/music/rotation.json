@@ -163,5 +163,9 @@
    "start": 48.0,
    "tag": "2026-11-22 08:30 trend A"
   }
- ]
+ ],
+ "exclude": [
+  3
+ ],
+ "exclude_note": "2026-12-01 song3 = YouTube Content ID \"Sweet Kiss - AtlasAudio\"(We Are Era Music AB) 일치 → 유튜브 쇼츠 전 세계 차단. 사용 금지"
 }
