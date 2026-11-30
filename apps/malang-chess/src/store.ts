@@ -10,6 +10,7 @@ export type Save = {
   totalClears: number; // 지금까지 깬 판 수 (레벨 + 오늘의 퍼즐)
   tutorialDone?: boolean;
   vsWins?: number;
+  hints?: number; // 보너스 힌트 아이템 개수
 };
 
 const KEY = 'malang-chess-save-v1';

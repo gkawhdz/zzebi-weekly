@@ -211,6 +211,10 @@ export default function Board({ puzzle, hint, onStatus, onSolved, onWrong, onSid
         aria-label="체스판"
       >
         {squares}
+        {sel && (() => {
+          const { x, y } = sqToXY(sel, side);
+          return <div className="sel-ring" style={{ left: x * s, top: y * s, width: s, height: s }}><i /></div>;
+        })()}
         {targets.map((t) => {
           const { x, y } = sqToXY(t.to, side);
           return (

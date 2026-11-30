@@ -81,21 +81,36 @@ export default function App() {
     setSave((prev) => {
       const today = todayKey();
       const base = fn(prev);
+      const playsToday = (prev.playsDate === today ? prev.playsToday : 0) + 1;
       const next = {
         ...base,
         playsDate: today,
-        playsToday: (prev.playsDate === today ? prev.playsToday : 0) + 1,
+        playsToday,
         totalClears: prev.totalClears + 1,
+        // 오늘의 말랑도 3하트를 채우면 보너스 힌트 1개
+        hints: (base.hints ?? 0) + (playsToday === 3 ? 1 : 0),
       };
       writeSave(next);
       return next;
     });
   }, []);
 
+  // 놀이 판 수는 세지 않고 저장만 바꿔요 (힌트 사용 등)
+  const patch = useCallback((fn: (s: Save) => Save) => {
+    setSave((prev) => {
+      const next = fn(prev);
+      writeSave(next);
+      return next;
+    });
+  }, []);
+  const spendHint = useCallback(() => patch((s) => ({ ...s, hints: Math.max(0, (s.hints ?? 0) - 1) })), [patch]);
+
   const screen = renderView();
+  const showHud = ['home', 'puzzle', 'levels', 'play', 'daily'].includes(view.name);
   return (
     <>
       {view.name !== 'home' && <BackButton />}
+      {showHud && <HintHud n={save.hints ?? 0} />}
       {screen}
     </>
   );
@@ -146,6 +161,7 @@ export default function App() {
         clearText={`레벨 ${view.lv} 클리어!`}
         next={view.lv < MAX_LEVEL ? () => go({ name: 'play', lv: view.lv + 1 }, true) : undefined}
         save={save}
+        onUseHint={spendHint}
       />
     );
   if (view.name === 'daily') {
@@ -165,6 +181,7 @@ export default function App() {
         }
         clearText="오늘의 퍼즐 성공!"
         save={save}
+        onUseHint={spendHint}
       />
     );
   }
@@ -197,8 +214,8 @@ function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () =
   const greet = () => {
     if (!p.save.tutorialDone && p.save.totalClears === 0) return '안녕하세요! 저는 말랑이예요. 체스가 처음이면 튜토리얼부터 해 봐요 📖';
     if (mood === 'sleepy') return '하암… 오늘은 아직 한 판도 안 했어요. 깨워 주세요! 😪';
-    if (mood === 'happy') return '오늘 3판 완료! 머리가 말랑말랑해요 ✨';
-    return `오늘 ${plays}판 했어요. ${3 - plays}판만 더 하면 오늘 말랑도 100%!`;
+    if (mood === 'happy') return '오늘 3판 완료! 보너스 힌트 1개를 받았어요 💡 머리가 말랑말랑해요 ✨';
+    return `오늘 ${plays}판 했어요. ${3 - plays}판만 더 하면 말랑도 100%! 보너스 힌트도 드려요 💡`;
   };
 
   useEffect(() => {
@@ -263,6 +280,26 @@ function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () =
 
       <BottomBanner />
     </main>
+  );
+}
+
+function HintHud({ n }: { n: number }) {
+  const [pop, setPop] = useState(false);
+  const prev = useRef(n);
+  useEffect(() => {
+    if (n > prev.current) {
+      setPop(true);
+      const t = setTimeout(() => setPop(false), 900);
+      prev.current = n;
+      return () => clearTimeout(t);
+    }
+    prev.current = n;
+  }, [n]);
+  return (
+    <div className={`hint-hud${pop ? ' pop' : ''}`} style={{ backgroundImage: `url(${art.hud})` }} aria-label={`보너스 힌트 ${n}개`}>
+      <img src={art.bulb} alt="" />
+      <b>{n}</b>
+    </div>
   );
 }
 
@@ -380,6 +417,7 @@ function Play(p: {
   clearText: string;
   next?: () => void;
   save: Save;
+  onUseHint: () => void;
 }) {
   const [side, setSide] = useState<Side>('w');
   const [status, setStatus] = useState('intro');
@@ -411,8 +449,14 @@ function Play(p: {
     preloadReward();
   }, []);
 
+  const items = p.save.hints ?? 0;
   const askHint = async () => {
     if (hint >= 2 || adBusy) return;
+    if (items > 0) {
+      p.onUseHint();
+      setHint((h) => Math.min(2, h + 1));
+      return;
+    }
     setAdBusy(true);
     const r = await showReward();
     setAdBusy(false);
@@ -465,11 +509,22 @@ function Play(p: {
           ↺ 처음부터
         </button>
         <button className="btn hint" onClick={askHint} disabled={hint >= 2 || status === 'solved' || adBusy}>
-          {adBusy ? '광고 불러오는 중…' : hint === 0 ? '▶ 광고 보고 힌트 보기' : '▶ 광고 보고 힌트 하나 더'}
+          {adBusy ? (
+            '광고 불러오는 중…'
+          ) : items > 0 ? (
+            <>
+              <img className="btn-bulb" src={art.bulb} alt="" />
+              {hint === 0 ? '힌트 쓰기' : '힌트 하나 더'} <em className="cnt">{items}</em>
+            </>
+          ) : hint === 0 ? (
+            '▶ 광고 보고 힌트 보기'
+          ) : (
+            '▶ 광고 보고 힌트 하나 더'
+          )}
           {wrong >= 2 && hint === 0 && <span className="dot" />}
         </button>
       </div>
-      <p className="small center">{hint === 0 ? '살짝 힌트 볼래요? 👀 짧은 광고를 보면 움직일 말을 알려줘요' : hint === 1 ? '반짝이는 말을 움직여 보세요' : '반짝이는 칸으로 옮겨 보세요'}</p>
+      <p className="small center">{hint === 0 ? (items > 0 ? `보너스 힌트가 ${items}개 있어요. 광고 없이 바로 써요` : '살짝 힌트 볼래요? 👀 짧은 광고를 보면 움직일 말을 알려줘요') : hint === 1 ? '반짝이는 말을 움직여 보세요' : '반짝이는 칸으로 옮겨 보세요'}</p>
 
       {clear && (
         <div className="overlay">
@@ -488,6 +543,15 @@ function Play(p: {
                 <h2>{p.clearText}</h2>
                 <p className="small">말랑이가 쑥 자랐어요 · 오늘 {Math.min(p.save.playsToday, 3)}/3판</p>
               </>
+            )}
+            {p.save.playsToday === 3 && p.save.playsDate === todayKey() && (
+              <div className="bonus-get">
+                <img src={art.bulb} alt="" />
+                <span>
+                  <b>말랑도 3하트 달성!</b>
+                  <small>보너스 힌트 +1</small>
+                </span>
+              </div>
             )}
             {p.next ? (
               <button className="art-btn big" onClick={p.next}>

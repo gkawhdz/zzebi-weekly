@@ -73,6 +73,10 @@ export default function BoardView(p: Props) {
     <div className="board-wrap" ref={wrapRef}>
       <div className={`board${p.shake ? ' shake' : ''}`} style={{ width: size, height: size }} onPointerDown={onDown}>
         {squares}
+        {p.selected && (() => {
+          const { x, y } = at(p.selected);
+          return <div className="sel-ring" style={{ left: x * s, top: y * s, width: s, height: s }}><i /></div>;
+        })()}
         {p.targets.map((t) => {
           const { x, y } = at(t.to);
           return <div key={`t${t.to}`} className={t.cap ? 'target cap' : 'target'} style={{ left: x * s, top: y * s, width: s, height: s }} />;
