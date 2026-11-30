@@ -381,3 +381,9 @@ html { font-size: 17px; }
 .sel-ring::after { content: ''; position: absolute; left: 2%; right: 2%; top: 54%; height: 44%; border-radius: 50%; border: 3px solid #fff3a0; animation: ringwave 1.1s ease-out infinite; }
 @keyframes ringwave { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
 .target.cap { z-index: 3 !important; }
+
+/* ===== 이동 칸 단순하게 ===== */
+.target { background: none !important; box-shadow: none !important; }
+.target::after { width: 30% !important; height: 30% !important; background: rgba(70, 45, 25, .38) !important; border: none !important; box-shadow: none !important; animation: none !important; transform: none !important; }
+.target.cap { background: none !important; box-shadow: none !important; }
+.target.cap::after { width: 88% !important; height: 88% !important; background: none !important; border: 4px solid rgba(200, 50, 40, .65) !important; border-radius: 50% !important; box-shadow: none !important; animation: none !important; }
