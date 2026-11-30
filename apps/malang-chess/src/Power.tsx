@@ -123,7 +123,7 @@ function PowerQuestion(p: { puzzle: Puzzle; n: number; correct: number; onAnswer
       if (done.current) return;
       done.current = true;
       setMark(solved ? 'o' : 'x');
-      sfx(solved ? 'bossHit' : 'pop', 0.9);
+      sfx(solved ? 'chime' : 'pop', 0.9);
       p.onAnswer(solved);
     },
     [p],
@@ -181,7 +181,7 @@ function PowerResult(p: { power: number; correct: number; best: boolean; save: S
       const k = Math.min(1, (performance.now() - t0) / 1700);
       setShown(Math.round(p.power * (1 - Math.pow(1 - k, 3))));
       if (k < 1) raf = requestAnimationFrame(tick);
-      else sfx('bossBoom', 0.8);
+      else sfx('chime', 1);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

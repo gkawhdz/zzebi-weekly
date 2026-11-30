@@ -20,7 +20,7 @@ import Tutorial from './Tutorial';
 import { VsGame, VsSetup } from './Vs';
 import type { Difficulty } from './engine';
 import { STAGE_TALK, TIPS } from './tips';
-import { BossBar, BossDown, BossIntro } from './Boss';
+import { FocusIntro, MedalGet } from './Focus';
 import { codeFor, parseChallenge, readIncomingChallenge, saveCard, sendChallenge, type Challenge } from './share';
 import { makeBragCard } from './card';
 import Power from './Power';
@@ -146,7 +146,7 @@ export default function App() {
       {invite && loaded && (
         <div className="overlay invite-overlay">
           <div className="clear-card invite-card">
-            <img className="inv-devil" src={art.devil} alt="" />
+            <img className="inv-devil" src={invite.power ? art.i_power : art.medal} alt="" />
             <h2>{invite.power ? '전투력 대결 신청!' : '도전장이 도착했어요!'}</h2>
             {invite.power ? (
               <p className="small">
@@ -331,16 +331,15 @@ function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () =
   const [squish, setSquish] = useState(0);
   const tipIdx = useRef(Math.floor(Math.random() * TIPS.length));
 
-  const greet = () => {
-    if (!p.save.tutorialDone && p.save.totalClears === 0) return '안녕하세요! 저는 말랑이예요. 체스가 처음이면 튜토리얼부터 해 봐요 📖';
-    if (mood === 'sleepy') return '하암… 오늘은 아직 한 판도 안 했어요. 깨워 주세요! 😪';
-    if (mood === 'happy') return '오늘 3판 완료! 보너스 힌트 1개를 받았어요 💡 머리가 말랑말랑해요 ✨';
-    return `오늘 ${plays}판 했어요. ${3 - plays}판만 더 하면 말랑도 100%! 보너스 힌트도 드려요 💡`;
+  // 처음 열면 말랑이가 뇌 건강 이야기를 해 줘요 (처음 온 사람은 튜토리얼 안내)
+  const greet = (): { text: string; src?: string } => {
+    if (!p.save.tutorialDone && p.save.totalClears === 0) return { text: '안녕하세요! 저는 말랑이예요. 체스가 처음이면 튜토리얼부터 해 봐요 📖' };
+    return TIPS[tipIdx.current];
   };
 
   useEffect(() => {
     if (!p.loaded) return;
-    const t1 = setTimeout(() => setBubble({ text: greet() }), 400);
+    const t1 = setTimeout(() => setBubble(greet()), 400);
     return () => clearTimeout(t1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.loaded]);
@@ -492,6 +491,11 @@ function Levels(p: { save: Save; onPick: (lv: number) => void }) {
   return (
     <main className="page art-page levels">
       <h2 className="title">레벨 고르기</h2>
+      <div className="medal-count">
+        <img src={art.medal} alt="" />
+        말랑 메달 <b>{Math.floor(p.save.cleared / 10)}</b> / {Math.floor(MAX_LEVEL / 10)}
+        <small>10레벨마다 있는 집중 레벨을 깨면 받아요</small>
+      </div>
       {TITLES.map((t) => {
         const from = start;
         const to = Math.min(t.upto, MAX_LEVEL);
@@ -520,11 +524,11 @@ function Levels(p: { save: Save; onPick: (lv: number) => void }) {
                     {open ? (
                       <span className="lv-num">{lv}</span>
                     ) : isBoss(lv) ? (
-                      <img className="lv-devil-big" src={art.devil} alt="보스" />
+                      <img className="lv-medal-big" src={art.medal} alt="집중 레벨" />
                     ) : (
                       <img className="lv-lock" src={art.lock} alt="" />
                     )}
-                    {isBoss(lv) && open && <img className="lv-devil" src={art.devil} alt="보스" />}
+                    {isBoss(lv) && open && <img className={done ? 'lv-medal on' : 'lv-medal'} src={art.medal} alt="집중 레벨" />}
                     {isBoss(lv) && !open && <img className="lv-lock-mini" src={art.lock} alt="" />}
                   </button>
                 );
@@ -559,31 +563,14 @@ function Play(p: {
   const [msg, setMsg] = useState('');
   const startStage = useRef(TITLES.indexOf(titleFor(p.save.cleared)));
 
-  // ===== 보스 =====
-  const maxHp = Math.max(1, Math.floor(p.puzzle.moves.split(' ').length / 2));
+  // ===== 집중 레벨 (10레벨마다) =====
   const [introDone, setIntroDone] = useState(!p.boss);
-  const [hp, setHp] = useState(maxHp);
-  const [hitKey, setHitKey] = useState(0);
-  const [bossDead, setBossDead] = useState(false);
   const endIntro = useCallback(() => setIntroDone(true), []);
-  const hpRef = useRef(maxHp);
-  const onHit = useCallback(() => {
-    if (!p.boss) return;
-    hpRef.current = Math.max(0, hpRef.current - 1);
-    setHp(hpRef.current);
-    setHitKey((k) => k + 1);
-    if (hpRef.current === 0) {
-      setBossDead(true);
-      setTimeout(() => sfx('bossBoom', 1), 120);
-    } else setTimeout(() => sfx('bossHit', 1), 120);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onHit = useCallback(() => {}, []);
 
   const onSolved = useCallback(() => {
     p.onClear();
-    // 보스는 콰광 터지는 걸 보여준 뒤에 클리어 창을 띄워요
-    if (p.boss) setTimeout(() => setClear(true), 1500);
-    else setClear(true);
+    setClear(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const onWrong = useCallback(() => {
@@ -660,7 +647,7 @@ function Play(p: {
     <main className={`page art-page play${p.boss ? ' boss' : ''}`}>
       <header className="play-head">
         <div className="play-title">
-          {p.boss && <img className="boss-tag-ic" src={art.devil} alt="보스" />}
+          {p.boss && <img className="boss-tag-ic" src={art.medal} alt="집중 레벨" />}
           {p.title}
         </div>
         <div className={`turn ${side}`}>
@@ -669,7 +656,7 @@ function Play(p: {
         </div>
       </header>
 
-      {p.boss && <BossBar hp={hp} max={maxHp} hitKey={hitKey} dead={bossDead} />}
+      {p.boss && introDone && <div className="focus-strip">🧠 집중 레벨 · 천천히 깊게 생각해 봐요</div>}
       {introDone ? (
         <Board
           puzzle={p.puzzle}
@@ -684,8 +671,7 @@ function Play(p: {
       ) : (
         <div className="board-ph" />
       )}
-      {p.boss && !introDone && <BossIntro lv={p.lv ?? 0} hp={maxHp} onDone={endIntro} />}
-      {bossDead && <BossDown />}
+      {p.boss && !introDone && <FocusIntro lv={p.lv ?? 0} onStart={endIntro} />}
 
       <div className="status-line" aria-live="polite">
         {status === 'intro' || status === 'opp'
@@ -701,11 +687,6 @@ function Play(p: {
         <button className="btn soft" onClick={() => {
           setHint(0);
           setResetKey((k) => k + 1);
-          if (p.boss && !bossDead) {
-            hpRef.current = maxHp;
-            setHp(maxHp);
-            setHitKey(0);
-          }
         }}>
           ↺ 처음부터
         </button>
@@ -745,6 +726,7 @@ function Play(p: {
                 <p className="small">말랑이가 쑥 자랐어요 · 오늘 {Math.min(p.save.playsToday, 3)}/3판</p>
               </>
             )}
+            {p.boss && !p.challenge && <MedalGet count={Math.floor(p.save.cleared / 10)} />}
             {p.save.playsToday === 3 && p.save.playsDate === todayKey() && (
               <div className="bonus-get">
                 <img src={art.bulb} alt="" />

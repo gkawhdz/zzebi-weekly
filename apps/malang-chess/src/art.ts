@@ -16,7 +16,6 @@ import brain4 from './art/brain4.webp';
 import heart_on from './art/heart_on.png';
 import heart_off from './art/heart_off.png';
 import lock from './art/lock.webp';
-import devil from './art/devil.webp';
 import r_easy from './art/r_easy.webp';
 import r_normal from './art/r_normal.webp';
 import r_hard from './art/r_hard.webp';
@@ -36,8 +35,9 @@ import tier4 from './art/tier4.webp';
 import tier5 from './art/tier5.webp';
 import tier6 from './art/tier6.webp';
 import i_power from './art/i_power.webp';
+import medal from './art/medal.webp';
 
-const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off, lock, devil, r_easy, r_normal, r_hard, k_white, k_black, dice, bulb, hud, mus_on, mus_off, lose, i_power };
+const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off, lock, r_easy, r_normal, r_hard, k_white, k_black, dice, bulb, hud, mus_on, mus_off, lose, i_power, medal };
 export const BRAINS = [brain0, brain1, brain2, brain3, brain4];
 export default art;
 

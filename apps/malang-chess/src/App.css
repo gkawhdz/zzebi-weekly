@@ -622,3 +622,31 @@ html { font-size: 17px; }
 .pw-tcol b { font-size: 11.5px; letter-spacing: -.6px; }
 .pw-best { background: rgba(255,250,240,.92); border: 3px solid #b07a4a; border-radius: 999px; padding: 4px 16px; }
 .home { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+
+/* ===================== 집중 레벨 (보스 대신) ===================== */
+.play.boss .board { box-shadow: 0 0 0 4px #e8b730, 0 0 16px 4px rgba(255,214,90,.55), 0 10px 18px rgba(60,30,15,.3) !important; animation: none !important; }
+.boss-tag-ic { animation: none; }
+.focus-strip { width: 100%; max-width: 440px; margin: 0 auto 8px; padding: 6px 12px; border-radius: 12px; background: #fff6d6; border: 3px solid #e8b730; color: #7a5a1a; font-weight: 800; font-size: 14px; text-align: center; box-shadow: 0 3px 0 #c99a2e; }
+.focus-intro { z-index: 60; }
+.focus-card { animation: hudpop .5s cubic-bezier(.3,1.6,.5,1); }
+.focus-medal { width: 120px; animation: bb-idle 1.4s ease-in-out infinite alternate; filter: drop-shadow(0 6px 6px rgba(120,80,10,.35)); }
+.focus-reward { margin: 4px 0 10px; font-weight: 800; color: #b07a00; }
+.medal-get { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px auto 2px; background: #fff6d6; border: 3px solid #e8b730; border-radius: 14px; padding: 6px 14px; width: max-content; box-shadow: 0 3px 0 #c99a2e; animation: hudpop .9s cubic-bezier(.3,1.8,.5,1); }
+.medal-get img { width: 54px; height: 54px; animation: medalspin 1s ease-out; }
+@keyframes medalspin { from { transform: rotateY(720deg) scale(.3); } to { transform: none; } }
+.medal-get span { display: flex; flex-direction: column; text-align: left; }
+.medal-get b { color: #5b3a26; font-size: 16px; }
+.medal-get small { color: #b07a00; font-weight: 800; font-size: 13px; }
+.lv.boss { border-color: #e8b730 !important; border-width: 4px; box-shadow: 0 3px 0 #b88a16, 0 0 0 2px #fff3c4, 0 6px 10px rgba(150,110,20,.3) !important; }
+.lv.boss:not(:disabled):not(.cur):not(.done) { background: #fffbea; }
+.lv.boss:disabled { background: #f7efd8; }
+.lv-medal-big { width: 90%; height: 90%; object-fit: contain; filter: grayscale(.85) brightness(1.05); opacity: .8; }
+.lv-medal { position: absolute; top: -12px; right: -10px; width: 30px; height: 30px; object-fit: contain; filter: grayscale(.9); pointer-events: none; z-index: 2; }
+.lv-medal.on { filter: drop-shadow(0 2px 0 rgba(120,80,10,.45)); }
+.medal-count { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; margin: 0 auto 12px; padding: 6px 14px; background: rgba(255,250,240,.94); border: 3px solid #e8b730; border-radius: 16px; font-weight: 800; color: #5b3a26; width: max-content; max-width: 100%; box-sizing: border-box; }
+.medal-count img { width: 34px; height: 34px; }
+.medal-count b { font-size: 20px; color: #b07a00; }
+.medal-count small { flex-basis: 100%; text-align: center; font-size: 12px; color: #7a5a46; }
+/* 말풍선이 길어도 말랑이를 가리지 않게: 말풍선 아래로 말랑이가 밀려 내려가요 */
+.home .pet { height: auto; min-height: 260px; justify-content: flex-end; }
+.home .pet .bubble { position: relative; top: auto; left: auto; transform: none; width: calc(100% - 28px); box-sizing: border-box; margin: 0 auto 30px; }
