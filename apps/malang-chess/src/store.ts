@@ -11,7 +11,10 @@ export type Save = {
   tutorialDone?: boolean;
   vsWins?: number;
   hints?: number;
-  bgm?: boolean; // 배경음 켜기/끄기 (기본 켜짐) // 보너스 힌트 아이템 개수
+  bgm?: boolean;
+  powerBest?: number; // 체스 전투력 최고 기록
+  powerLast?: number;
+  powerDate?: string; // 마지막으로 무료 측정한 날 // 배경음 켜기/끄기 (기본 켜짐) // 보너스 힌트 아이템 개수
 };
 
 const KEY = 'malang-chess-save-v1';

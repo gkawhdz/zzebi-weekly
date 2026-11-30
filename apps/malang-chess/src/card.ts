@@ -1,6 +1,7 @@
 // 인스타 자랑 카드 (1080x1350, 4:5) — 클리어한 판 모양 + 말랑이 + 기록을 그림으로 만들어요
 import { Chess, type Puzzle, titleFor, TITLES } from './game';
-import art, { BRAINS } from './art';
+import art, { BRAINS, TIER_IMG } from './art';
+import { QUESTIONS, tierFor } from './power';
 import { spriteURL, type PieceKind, type Side } from './sprites';
 
 const W = 1080;
@@ -161,5 +162,86 @@ export async function makeBragCard(opts: { puzzle: Puzzle; headline: string; cle
   g.font = '700 32px Galmuri11, sans-serif';
   g.fillStyle = '#fff4d6';
   g.fillText("토스에서 '말랑말랑 두뇌 체스' 검색!", W / 2, fy + 2);
+  return cv.toDataURL('image/png');
+}
+
+/** 체스 전투력 자랑 카드 */
+export async function makePowerCard(opts: { power: number; correct: number; best: number }): Promise<string> {
+  try {
+    await Promise.all([document.fonts.load('900 40px Galmuri11'), document.fonts.load('400 40px Galmuri11')]);
+  } catch {
+    /* 기본 글꼴 */
+  }
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d')!;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const t = tierFor(opts.power);
+
+  const bg = await img(art.bg);
+  const sc = Math.max(W / bg.width, H / bg.height);
+  g.drawImage(bg, (W - bg.width * sc) / 2, (H - bg.height * sc) / 2, bg.width * sc, bg.height * sc);
+  g.fillStyle = 'rgba(40,20,30,.5)';
+  g.fillRect(0, 0, W, H);
+
+  const logo = await img(art.logo);
+  const lw = 400;
+  const lh = (logo.height / logo.width) * lw;
+  g.drawImage(logo, (W - lw) / 2, 20, lw, lh);
+
+  // 빛줄기
+  const cy = 20 + lh + 290;
+  g.save();
+  g.translate(W / 2, cy);
+  for (let i = 0; i < 16; i++) {
+    g.rotate((Math.PI * 2) / 16);
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(-60, -560);
+    g.lineTo(60, -560);
+    g.closePath();
+    g.fillStyle = i % 2 ? 'rgba(255,240,180,.16)' : 'rgba(255,255,255,.07)';
+    g.fill();
+  }
+  const glow = g.createRadialGradient(0, 0, 20, 0, 0, 300);
+  glow.addColorStop(0, t.color + 'cc');
+  glow.addColorStop(1, t.color + '00');
+  g.fillStyle = glow;
+  g.beginPath();
+  g.arc(0, 0, 300, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+
+  outlined(g, '나의 체스 전투력', W / 2, 20 + lh + 40, 56, '#fff', '#3a1e2a', 12);
+  const em = await img(TIER_IMG[t.key]);
+  g.drawImage(em, W / 2 - 220, cy - 220, 440, 440);
+
+  // 숫자
+  outlined(g, opts.power.toLocaleString(), W / 2, cy + 300, 170, '#fff', '#2a1220', 26);
+  g.save();
+  g.globalCompositeOperation = 'source-atop';
+  g.restore();
+  // 등급 리본
+  roundRect(g, W / 2 - 220, cy + 405, 440, 92, 46);
+  g.fillStyle = t.color;
+  g.fill();
+  g.lineWidth = 7;
+  g.strokeStyle = '#fff';
+  g.stroke();
+  outlined(g, t.name, W / 2, cy + 452, 58, '#fff', 'rgba(0,0,0,.35)', 8);
+
+  g.font = '700 36px Galmuri11, sans-serif';
+  g.fillStyle = '#fff4d6';
+  g.fillText(`${QUESTIONS}문제 중 ${opts.correct}문제 정답 · 최고 ${opts.best.toLocaleString()}`, W / 2, cy + 540);
+
+  const fy = H - 58;
+  roundRect(g, 120, fy - 36, W - 240, 72, 36);
+  g.fillStyle = '#fff4d6';
+  g.fill();
+  g.font = '700 32px Galmuri11, sans-serif';
+  g.fillStyle = '#5b3a26';
+  g.fillText("너도 재 볼래? 토스에서 '말랑말랑 두뇌 체스'", W / 2, fy + 2);
   return cv.toDataURL('image/png');
 }

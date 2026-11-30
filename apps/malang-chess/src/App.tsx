@@ -14,7 +14,8 @@ import {
 import { EMPTY, loadSave, writeSave, type Save } from './store';
 import { type Side } from './sprites';
 import { type Mood } from './brain';
-import art, { BRAINS } from './art';
+import art, { BRAINS, TIER_IMG } from './art';
+import { tierFor } from './power';
 import Tutorial from './Tutorial';
 import { VsGame, VsSetup } from './Vs';
 import type { Difficulty } from './engine';
@@ -22,6 +23,7 @@ import { STAGE_TALK, TIPS } from './tips';
 import { BossBar, BossDown, BossIntro } from './Boss';
 import { codeFor, parseChallenge, readIncomingChallenge, saveCard, sendChallenge, type Challenge } from './share';
 import { makeBragCard } from './card';
+import Power from './Power';
 import { initSound, setBgmOn, setBgmScene, sfx } from './sound';
 import { attachBottomBanner, bannerSupported, preloadReward, showReward } from './ads';
 import { getOperationalEnvironment } from '@apps-in-toss/web-framework';
@@ -54,7 +56,8 @@ type View =
   | { name: 'vsSetup' }
   | { name: 'vs'; diff: Difficulty; side: Side; n: number }
   | { name: 'tutorial' }
-  | { name: 'challenge'; code: string };
+  | { name: 'challenge'; code: string }
+  | { name: 'power'; rival?: number };
 
 export default function App() {
   const [save, setSave] = useState<Save>(EMPTY);
@@ -144,18 +147,28 @@ export default function App() {
         <div className="overlay invite-overlay">
           <div className="clear-card invite-card">
             <img className="inv-devil" src={art.devil} alt="" />
-            <h2>도전장이 도착했어요!</h2>
-            <p className="small">
-              친구가 <b>{invite.label}</b> 퍼즐을 보냈어요.
-              <br />
-              너도 풀 수 있어? 😏
-            </p>
+            <h2>{invite.power ? '전투력 대결 신청!' : '도전장이 도착했어요!'}</h2>
+            {invite.power ? (
+              <p className="small">
+                친구의 체스 전투력은 <b>{invite.power.toLocaleString()}</b>!
+                <br />
+                10문제로 재 보고 이겨 봐요 🔥
+              </p>
+            ) : (
+              <p className="small">
+                친구가 <b>{invite.label}</b> 퍼즐을 보냈어요.
+                <br />
+                너도 풀 수 있어? 😏
+              </p>
+            )}
             <button
               className="art-btn big"
               onClick={() => {
                 const code = invite.code;
+                const rival = invite.power;
                 setInvite(null);
-                go({ name: 'challenge', code });
+                if (rival) go({ name: 'power', rival });
+                else go({ name: 'challenge', code });
               }}
             >
               도전 받기!
@@ -227,7 +240,7 @@ export default function App() {
     );
   if (view.name === 'challenge') {
     const ch = parseChallenge(view.code);
-    if (ch)
+    if (ch && ch.puzzle)
       return (
         <Play
           key={`c${view.code}`}
@@ -244,6 +257,16 @@ export default function App() {
         />
       );
   }
+  if (view.name === 'power')
+    return (
+      <Power
+        save={save}
+        rival={view.rival}
+        onResult={(power) =>
+          update((s) => ({ ...s, powerLast: power, powerBest: Math.max(s.powerBest ?? 0, power), powerDate: todayKey() }))
+        }
+      />
+    );
   if (view.name === 'levels') return <Levels save={save} onPick={(lv) => go({ name: 'play', lv })} />;
   if (view.name === 'play')
     return (
@@ -288,12 +311,13 @@ export default function App() {
       onPuzzle={() => go({ name: 'puzzle' })}
       onVs={() => go({ name: 'vsSetup' })}
       onTutorial={() => go({ name: 'tutorial' })}
+      onPower={() => go({ name: 'power' })}
     />
   );
   }
 }
 
-function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () => void; onTutorial: () => void }) {
+function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () => void; onTutorial: () => void; onPower: () => void }) {
   const t = titleFor(p.save.cleared);
   const stage = TITLES.indexOf(t);
   const prevUpto = stage === 0 ? 0 : TITLES[stage - 1].upto;
@@ -373,6 +397,15 @@ function Home(p: { save: Save; loaded: boolean; onPuzzle: () => void; onVs: () =
         <ArtTile img={art.t_vs} label="컴퓨터 대전" sub="1:1 대결" onClick={p.onVs} />
         <ArtTile img={art.t_tutorial} label="튜토리얼" sub={p.save.tutorialDone ? '다시 보기' : '처음이라면!'} onClick={p.onTutorial} dot={!p.save.tutorialDone} />
       </nav>
+
+      <button className="power-entry" onClick={p.onPower}>
+        <img className="pe-ic" src={art.i_power} alt="" />
+        <span className="pe-tx">
+          <b>내 체스 전투력 측정</b>
+          <small>{p.save.powerBest ? `최고 ${p.save.powerBest.toLocaleString()} · ${tierFor(p.save.powerBest).name}` : '10문제로 실력 재고 자랑하기!'}</small>
+        </span>
+        {p.save.powerBest ? <img className="pe-tier" src={TIER_IMG[tierFor(p.save.powerBest).key]} alt="" /> : <span className="pe-go">GO!</span>}
+      </button>
 
       <BottomBanner />
     </main>

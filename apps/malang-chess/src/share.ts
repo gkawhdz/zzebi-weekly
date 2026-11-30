@@ -15,7 +15,7 @@ function inToss() {
 }
 
 /** 도전장 코드: L23 = 레벨 23, D<번호> = 오늘의 퍼즐 */
-export type Challenge = { code: string; puzzle: Puzzle; lv?: number; label: string };
+export type Challenge = { code: string; puzzle?: Puzzle; lv?: number; label: string; power?: number };
 
 export function codeFor(puzzle: Puzzle, lv?: number): string {
   if (lv) return `L${lv}`;
@@ -25,6 +25,8 @@ export function codeFor(puzzle: Puzzle, lv?: number): string {
 
 export function parseChallenge(code: string | null | undefined): Challenge | null {
   if (!code) return null;
+  const pm = /^P(\d{3,4})$/.exec(code.trim());
+  if (pm) return { code, power: Number(pm[1]), label: '전투력 대결' };
   const m = /^([LD])(\d{1,4})$/.exec(code.trim());
   if (!m) return null;
   const n = Number(m[2]);
@@ -43,15 +45,23 @@ export function readIncomingChallenge(): Challenge | null {
   }
   urls.push(location.href);
   for (const u of urls) {
-    const m = /[?&]c=([LD]\d{1,4})/.exec(u || '');
+    const m = /[?&]c=([LDP]\d{1,4})/.exec(u || '');
     if (m) return parseChallenge(m[1]);
   }
   return null;
 }
 
+/** 전투력 대결 신청 */
+export function sendPowerDare(power: number) {
+  return sendCode(`P${power}`, `⚔️ 내 체스 전투력은 ${power.toLocaleString()}!\n말랑말랑 두뇌 체스에서 너도 재 보고 나 이겨 봐 😎`);
+}
+
 /** 도전장 보내기: 토스 공유 시트, 웹은 공유/복사 */
-export async function sendChallenge(code: string, label: string): Promise<'sent' | 'copied' | 'fail'> {
-  const msg = `🧠 말랑말랑 두뇌 체스 도전장 도착!\n나는 ${label} 퍼즐 깼는데, 너도 풀 수 있어? 😏`;
+export function sendChallenge(code: string, label: string) {
+  return sendCode(code, `🧠 말랑말랑 두뇌 체스 도전장 도착!\n나는 ${label} 퍼즐 깼는데, 너도 풀 수 있어? 😏`);
+}
+
+async function sendCode(code: string, msg: string): Promise<'sent' | 'copied' | 'fail'> {
   try {
     if (inToss()) {
       let link = '';

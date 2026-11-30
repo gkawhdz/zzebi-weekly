@@ -28,7 +28,17 @@ import hud from './art/hud.webp';
 import mus_on from './art/mus_on.webp';
 import mus_off from './art/mus_off.webp';
 import lose from './art/lose.webp';
+import tier0 from './art/tier0.webp';
+import tier1 from './art/tier1.webp';
+import tier2 from './art/tier2.webp';
+import tier3 from './art/tier3.webp';
+import tier4 from './art/tier4.webp';
+import tier5 from './art/tier5.webp';
+import tier6 from './art/tier6.webp';
+import i_power from './art/i_power.webp';
 
-const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off, lock, devil, r_easy, r_normal, r_hard, k_white, k_black, dice, bulb, hud, mus_on, mus_off, lose };
+const art = { bg, logo, t_puzzle, t_vs, t_tutorial, t_daily, t_levels, btn_main, panel, brain0, brain1, brain2, brain3, brain4, heart_on, heart_off, lock, devil, r_easy, r_normal, r_hard, k_white, k_black, dice, bulb, hud, mus_on, mus_off, lose, i_power };
 export const BRAINS = [brain0, brain1, brain2, brain3, brain4];
 export default art;
+
+export const TIER_IMG = [tier0, tier1, tier2, tier3, tier4, tier5, tier6];
