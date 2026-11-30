@@ -80,12 +80,17 @@ export default function Power(p: { save: Save; onResult: (power: number) => void
           <p className="small">실제 체스 퍼즐 난이도(레이팅)로 실력을 재요.</p>
         </div>
         <div className="pw-tiers">
-          {TIERS.map((t) => (
-            <span key={t.key}>
-              <img src={TIER_IMG[t.key]} alt="" />
-              <small>{t.min || '~'}</small>
-            </span>
-          ))}
+          {TIERS.map((t) => {
+            const mine = !!p.save.powerBest && tierFor(p.save.powerBest).key === t.key;
+            return (
+              <div key={t.key} className={mine ? 'pw-tcol mine' : 'pw-tcol'} style={{ ['--tc' as string]: t.color }}>
+                {mine && <em className="pw-me">내 등급</em>}
+                <img src={TIER_IMG[t.key]} alt="" />
+                <b>{t.name === '그랜드마스터' ? '그랜드' : t.name}</b>
+                <small>{t.min ? `${t.min.toLocaleString()}~` : '~799'}</small>
+              </div>
+            );
+          })}
         </div>
         {p.save.powerBest ? (
           <p className="pw-best">
