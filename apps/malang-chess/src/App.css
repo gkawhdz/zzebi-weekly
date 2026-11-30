@@ -51,10 +51,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .row2 small { font-weight: 500; font-size: 12px; color: var(--sub); }
 /* 말랑이 */
 .home { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-.home-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; }
-.home-top h1 { font-size: 20px; margin: 0; letter-spacing: -0.3px; }
-.home-top .badge { border: 0; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
-.pet { position: relative; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-top: 6px; border-radius: 24px; background: radial-gradient(circle at 50% 70%, #ffe9ef 0, #fff7ef 65%); }
+.pet-old { position: relative; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-top: 6px; border-radius: 24px; background: radial-gradient(circle at 50% 70%, #ffe9ef 0, #fff7ef 65%); }
 .pet.happy { background: radial-gradient(circle at 50% 70%, #fff3b8 0, #ffe9ef 40%, #fff7ef 70%); }
 .brain-btn { border: 0; background: none; padding: 0; margin-bottom: -6px; }
 .brain { width: 200px; height: 200px; image-rendering: pixelated; animation: breathe 2.4s ease-in-out infinite; transform-origin: 50% 90%; display: block; }
@@ -144,3 +141,85 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes popIn { from { opacity: 0; transform: scale(.8); } }
 .evolve { width: 132px; height: 132px; image-rendering: pixelated; animation: evolve 1s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes evolve { 0% { transform: scale(.3); filter: brightness(3); } 60% { filter: brightness(1.6); } 100% { transform: scale(1); filter: none; } }
+
+/* ===== 그림 에셋 테마 ===== */
+.art-page { background: #fbe9dc url('./art/bg.jpg') center top / cover no-repeat fixed; }
+.art-page.play, .art-page.levels, .art-page.tutorial, .art-page.vs-setup { background-image: linear-gradient(rgba(255,247,239,.86), rgba(255,247,239,.86)), url('./art/bg.jpg'); }
+.title { text-shadow: 0 2px 0 #fff; }
+
+/* 그림 버튼 (주황 알약) */
+.art-btn { border: 0; background: url('./art/btn_main.webp') center / 100% 100% no-repeat; color: #fff; font-weight: 900; font-size: 18px; min-height: 64px; padding: 0 28px 6px; text-shadow: 0 2px 0 #9b3a1c, 2px 0 0 #9b3a1c, -2px 0 0 #9b3a1c, 0 -2px 0 #9b3a1c; letter-spacing: -0.2px; transition: transform .08s; }
+.art-btn:active { transform: translateY(3px) scale(.98); }
+.art-btn.big { display: block; width: 100%; min-height: 78px; font-size: 20px; margin-top: 14px; }
+
+/* 메인 */
+.home { padding-top: 6px; display: flex; flex-direction: column; }
+.home-top { display: flex; justify-content: center; }
+.logo { width: 78%; max-width: 330px; image-rendering: auto; filter: drop-shadow(0 4px 0 rgba(107,74,58,.25)); animation: bob 3s ease-in-out infinite; }
+.pet { position: relative; height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.brain-btn { position: relative; border: 0; background: none; padding: 0; }
+.brain { width: 178px; height: auto; display: block; transform-origin: 50% 90%; animation: breathe 2.4s ease-in-out infinite; filter: drop-shadow(0 3px 0 rgba(122,47,75,.18)); }
+.sleepy .brain { filter: saturate(.75) brightness(.97); animation: breathe 4s ease-in-out infinite; }
+.happy .brain { animation: hop 1.1s ease-in-out infinite; }
+.brain.squish { animation: squish .45s cubic-bezier(.3, 1.8, .5, 1); }
+.zzz { position: absolute; top: 6px; right: -6px; font-weight: 900; font-size: 22px; color: #7d86c9; text-shadow: 0 2px 0 #fff; animation: zz 2s ease-in-out infinite; }
+.shadow { width: 120px; height: 14px; border-radius: 50%; background: rgba(122, 47, 75, .16); margin: -4px 0 6px; }
+.bubble { top: 0; }
+.status-panel { position: relative; background: center / 100% 100% no-repeat; padding: 22px 26px 22px; margin-top: 2px; }
+.status-panel .badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); border: 0; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+.sp-row { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin: 6px 0 8px; }
+.sp-sub { font-size: 12px; color: var(--sub); margin-top: 6px; text-align: center; font-weight: 600; }
+.status-panel .bar { background: #ead7c0; height: 12px; }
+.menu3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.menu2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.art-tile { position: relative; border: 0; background: none; padding: 0; transition: transform .1s; }
+.art-tile:active { transform: translateY(3px) scale(.97); }
+.art-tile img { width: 100%; display: block; filter: drop-shadow(0 4px 0 rgba(107,74,58,.25)); }
+.art-tile .lbl { display: flex; flex-direction: column; align-items: center; line-height: 1.2; margin-top: 4px; }
+.art-tile b { font-size: 15px; font-weight: 900; color: #5b3a26; text-shadow: 0 2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 -2px 0 #fff; }
+.art-tile small { font-size: 11.5px; color: #7a5a46; font-weight: 800; margin-top: 1px; text-shadow: 0 1px 0 #fff, 1px 0 0 #fff, -1px 0 0 #fff; }
+.menu2 .art-tile b { font-size: 16px; }
+.menu2 .art-tile small { font-size: 12px; }
+.new-dot { position: absolute; top: 6%; right: 8%; width: 12px; height: 12px; border-radius: 50%; background: #ff5c7a; box-shadow: 0 0 0 3px #fff; animation: blink 1.2s infinite; }
+
+/* 퍼즐 메뉴 */
+.puzzle-menu { padding-top: 18px; }
+.pm-brain { display: block; width: 150px; margin: 8px auto 0; animation: breathe 2.4s ease-in-out infinite; }
+
+/* 컴퓨터 대전 */
+.vs-setup { text-align: left; }
+.tile-hero { display: block; width: 120px; margin: 0 auto; }
+.panel-box { background: #fffaf2; border: 4px solid #8a5a3a; border-radius: 18px; box-shadow: 0 5px 0 #6b4a3a; padding: 14px 16px 16px; }
+.panel-box h3 { margin: 6px 0 10px; font-size: 15px; }
+.choice-list { display: grid; gap: 8px; margin-bottom: 8px; }
+.choice-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.choice { border: 3px solid #e3cdb3; background: #fff; border-radius: 14px; padding: 10px 12px; text-align: left; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 3px 0 #e3cdb3; }
+.choice-row .choice { text-align: center; align-items: center; font-size: 14px; }
+.choice small { color: var(--sub); font-size: 12px; }
+.choice.on { border-color: #ff7a59; background: #fff1ea; box-shadow: 0 3px 0 #d95a3c; }
+.vs-head { display: flex; justify-content: center; margin-bottom: 10px; }
+.vs-player { display: flex; align-items: center; gap: 8px; background: #fffaf2; border: 3px solid #8a5a3a; border-radius: 999px; padding: 4px 14px 4px 4px; font-weight: 800; box-shadow: 0 3px 0 #6b4a3a; }
+.vs-player img { width: 40px; height: 40px; }
+.think { font-style: normal; font-size: 12px; color: #ff7a59; animation: blink 1s infinite; }
+.sq.check::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,60,60,.65), rgba(255,60,60,0) 70%); }
+
+/* 튜토리얼 */
+.tut-progress { display: flex; gap: 4px; justify-content: center; margin: 4px 0 12px; }
+.tut-progress i { width: 22px; height: 6px; border-radius: 3px; background: #ead7c0; }
+.tut-progress i.on { background: #ff8fa8; }
+.tut-card { background: #fffaf2; border: 4px solid #8a5a3a; border-radius: 18px; box-shadow: 0 5px 0 #6b4a3a; padding: 14px 16px; margin-bottom: 14px; }
+.tut-card h2 { margin: 0 0 6px; font-size: 20px; }
+.tut-card p { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.tut-brain { display: block; width: 190px; margin: 10px auto; animation: hop 1.6s ease-in-out infinite; }
+.tut-nav { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; align-items: center; margin-top: 12px; }
+.star { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 60%; animation: bob 1s ease-in-out infinite; z-index: 1; }
+.sq .star { font-size: 22px; }
+
+/* 기존 버튼도 그림 느낌으로 */
+.btn.soft { background: #fffaf2; border: 3px solid #8a5a3a; box-shadow: 0 4px 0 #6b4a3a; color: #5b3a26; }
+.btn.hint { background: #fff1b8; border: 3px solid #b8860b; box-shadow: 0 4px 0 #8a6408; color: #5b3a26; }
+.lv { border: 3px solid #c9a27a; box-shadow: 0 3px 0 #8a6248; }
+.lv.done { background: #e6f6ea; border-color: #5cbf7a; box-shadow: 0 3px 0 #2f8a5b; }
+.lv.cur { border-color: #d95a3c; }
+.clear-card { border: 4px solid #8a5a3a; box-shadow: 0 6px 0 #6b4a3a; }
+@keyframes zz { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(-8px); opacity: 1; } }

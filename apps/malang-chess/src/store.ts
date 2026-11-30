@@ -8,6 +8,8 @@ export type Save = {
   playsDate: string; // 오늘의 말랑도 날짜
   playsToday: number; // 오늘 깬 판 수
   totalClears: number; // 지금까지 깬 판 수 (레벨 + 오늘의 퍼즐)
+  tutorialDone?: boolean;
+  vsWins?: number;
 };
 
 const KEY = 'malang-chess-save-v1';
