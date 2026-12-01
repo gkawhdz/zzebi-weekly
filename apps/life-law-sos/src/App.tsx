@@ -8,7 +8,8 @@ import logo from './icons/logo.webp';
 
 const ICONS = import.meta.glob('./icons/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
 const icon = (id: string) => ICONS[`./icons/${id}.webp`];
-import { Device, generateHapticFeedback } from '@apps-in-toss/web-framework';
+import { Device } from '@apps-in-toss/web-framework';
+import { isSoundOn, setSoundOn } from './feedback';
 import { attachBanner, bannerSupported } from './ads';
 import './App.css';
 
@@ -36,13 +37,8 @@ function save(k: string, v: unknown) {
   }
 }
 
-function tap() {
-  try {
-    void generateHapticFeedback({ type: 'tickWeak' }).catch(() => {});
-  } catch {
-    /* 토스 밖 */
-  }
-}
+/** 진동·소리는 feedback.ts에서 모든 버튼에 한 번에 적용돼요 */
+function tap() {}
 
 function call(tel: string) {
   tap();
@@ -284,11 +280,23 @@ export default function App() {
 
 function Home({ go, recent, lang, onLang }: { go: (v: View) => void; recent: string[]; lang: Lang; onLang: (l: Lang) => void }) {
   const [langOpen, setLangOpen] = useState(false);
+  const [sound, setSound] = useState(isSoundOn());
   const [q, setQ] = useState('');
   const results = useMemo(() => searchGuides(q), [q]);
 
   return (
     <main className="page home">
+      <button
+        className="sound-btn"
+        onClick={() => {
+          const v = !sound;
+          setSoundOn(v);
+          setSound(v);
+        }}
+        aria-label={sound ? t('soundOff') : t('soundOn')}
+      >
+        {sound ? '🔊' : '🔇'}
+      </button>
       <button className="lang-btn" onClick={() => setLangOpen(true)} aria-label={t('language')}>
         🌐 {LANGS.find((x) => x.id === lang)!.label} <span>▾</span>
       </button>

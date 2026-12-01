@@ -129,6 +129,8 @@ const UI = {
   wrong: { ko: '❌ 아쉬워요', en: '❌ Not quite', zh: '❌ 可惜', ja: '❌ 残念' },
   seeResult: { ko: '결과 보기', en: 'See result', zh: '查看结果', ja: '結果を見る' },
   nextQ: { ko: '다음 문제', en: 'Next', zh: '下一题', ja: '次の問題' },
+  soundOn: { ko: '클릭 소리 켜기', en: 'Turn on click sound', zh: '开启点击音', ja: 'クリック音をオン' },
+  soundOff: { ko: '클릭 소리 끄기', en: 'Turn off click sound', zh: '关闭点击音', ja: 'クリック音をオフ' },
   language: { ko: '언어', en: 'Language', zh: '语言', ja: '言語' },
 } satisfies Record<string, Row>;
 
