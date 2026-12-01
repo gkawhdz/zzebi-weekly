@@ -15,6 +15,15 @@ import './App.css';
 
 type View = { name: 'home' } | { name: 'cat'; id: string } | { name: 'guide'; id: string } | { name: 'saved' } | { name: 'sos' } | { name: 'about' } | { name: 'quiz'; friend?: number };
 
+/** 토스 앱 안에서는 토스 상단 내비게이션 바의 뒤로가기만 써요 (자체 뒤로가기 바는 웹에서만) */
+const IN_TOSS = (() => {
+  try {
+    return !!(window as unknown as { __appsInTossConstants?: unknown }).__appsInTossConstants;
+  } catch {
+    return false;
+  }
+})();
+
 const LS_SAVED = 'lawsos.saved';
 const LS_CHECK = 'lawsos.check';
 const LS_RECENT = 'lawsos.recent';
@@ -226,7 +235,7 @@ export default function App() {
 
   return (
     <div className="app" key={lang}>
-      {(!isTab || view.name === 'quiz') && (
+      {!IN_TOSS && (!isTab || view.name === 'quiz') && (
         <div className="topbar">
           <button className="back" onClick={back} aria-label={t('back')}>
             <span>‹</span>{t('back')}
