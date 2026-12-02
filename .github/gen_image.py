@@ -11,7 +11,7 @@ def edit(job):
     # 기준 사진(refs)을 넣어 같은 인물로 생성 — /v1/images/edits (multipart)
     import uuid
     bd = uuid.uuid4().hex; parts = []
-    fields = {"model": job.get("model", "gpt-image-1.5"), "prompt": job["prompt"], "size": job.get("size", "1024x1536"),
+    fields = {"model": job.get("model", "gpt-image-2"), "prompt": job["prompt"], "size": job.get("size", "1024x1536"),
               "quality": job.get("quality", "medium"), "n": "1", "output_format": job.get("format", "jpeg"),
               "input_fidelity": job.get("fidelity", "high")}
     for k, v in fields.items():
@@ -23,7 +23,7 @@ def edit(job):
     return urllib.request.Request("https://api.openai.com/v1/images/edits", data=b"".join(parts),
           headers={"Authorization": "Bearer " + key, "Content-Type": f"multipart/form-data; boundary={bd}"})
 def gen(job):
-    body = {"model": job.get("model", "gpt-image-1.5"), "prompt": job["prompt"], "size": job.get("size", "1024x1536"),
+    body = {"model": job.get("model", "gpt-image-2"), "prompt": job["prompt"], "size": job.get("size", "1024x1536"),
             "quality": job.get("quality", "medium"), "n": 1, "output_format": job.get("format", "jpeg")}
     req = urllib.request.Request("https://api.openai.com/v1/images/generations", data=json.dumps(body).encode(),
           headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
