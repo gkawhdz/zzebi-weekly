@@ -1,0 +1,12 @@
+{
+ "id": "20261203_082448_30285",
+ "ok": [],
+ "errors": {
+  "e2_trend_2": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-2' does not support the 'input_fidelity' parameter.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"input_fidelity\",\n    \"code\": \"invalid_input_fidelity_model\"\n  }\n}",
+  "e2_trend_3": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-2' does not support the 'input_fidelity' parameter.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"input_fidelity\",\n    \"code\": \"invalid_input_fidelity_model\"\n  }\n}",
+  "e2_trend_4": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-2' does not support the 'input_fidelity' parameter.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"input_fidelity\",\n    \"code\": \"invalid_input_fidelity_model\"\n  }\n}",
+  "e3_trend_2": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-2' does not support the 'input_fidelity' parameter.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"input_fidelity\",\n    \"code\": \"invalid_input_fidelity_model\"\n  }\n}",
+  "e3_trend_3": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-2' does not support the 'input_fidelity' parameter.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"input_fidelity\",\n    \"code\": \"invalid_input_fidelity_model\"\n  }\n}",
+  "e3_trend_4": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-2' does not support the 'input_fidelity' parameter.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"input_fidelity\",\n    \"code\": \"invalid_input_fidelity_model\"\n  }\n}"
+ }
+}
