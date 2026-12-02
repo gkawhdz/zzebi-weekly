@@ -1,0 +1,10 @@
+{
+ "id": "20261203_065716_31035",
+ "ok": [],
+ "errors": {
+  "e1_trend": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-1.5' does not exist.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"model\",\n    \"code\": \"invalid_value\"\n  }\n}",
+  "e1_celeb": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-1.5' does not exist.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"model\",\n    \"code\": \"invalid_value\"\n  }\n}",
+  "e2_trend": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-1.5' does not exist.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"model\",\n    \"code\": \"invalid_value\"\n  }\n}",
+  "e2_celeb": "HTTP 400: {\n  \"error\": {\n    \"message\": \"The model 'gpt-image-1.5' does not exist.\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": \"model\",\n    \"code\": \"invalid_value\"\n  }\n}"
+ }
+}
