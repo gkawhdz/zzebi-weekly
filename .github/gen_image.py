@@ -13,7 +13,8 @@ def edit(job):
     bd = uuid.uuid4().hex; parts = []
     fields = {"model": job.get("model", "gpt-image-2"), "prompt": job["prompt"], "size": job.get("size", "1024x1536"),
               "quality": job.get("quality", "medium"), "n": "1", "output_format": job.get("format", "jpeg"),
-              "input_fidelity": job.get("fidelity", "high")}
+              }
+    if job.get("fidelity"): fields["input_fidelity"] = job["fidelity"]  # gpt-image-2는 미지원(2026-12-03)
     for k, v in fields.items():
         parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
     for r in job["refs"][:4]:
