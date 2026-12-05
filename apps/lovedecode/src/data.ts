@@ -353,6 +353,11 @@ export const POSTS = [
   { ep: 'ep26', title: '실패하지 않는 연애 공식' },
   { ep: 'ep27', title: 'ISTJ의 연애, 말보다 약속' },
   { ep: 'ep28', title: 'ISFJ의 연애, 기억으로 하는 사랑' },
+  { ep: 'ep29', title: 'INFJ의 연애, 마음의 깊이부터' },
+  { ep: 'ep30', title: 'INTJ의 연애, 계획 속에 숨긴 낭만' },
+  { ep: 'ep31', title: 'ISTP의 연애, 위기에 드러나는 진심' },
+  { ep: 'ep32', title: 'ISFP의 연애, 감각으로 건네는 마음' },
+  { ep: 'ep33', title: 'INFP의 연애, 이상과 현실 사이' },
 ];
 export const FREE_COUNT = 3;
 export const SLIDES_PER_POST = 10;
