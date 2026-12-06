@@ -1,0 +1,41 @@
+{
+ "episode": "57",
+ "items": [
+  {
+   "name": "하이넥 코트",
+   "crop": [
+    650,
+    520,
+    900
+   ],
+   "crop_file": "crops/w57_1.jpg"
+  },
+  {
+   "name": "아이보리 플리츠 스커트",
+   "crop": [
+    650,
+    1150,
+    620
+   ],
+   "crop_file": "crops/w57_2.jpg"
+  },
+  {
+   "name": "버건디 펌프스",
+   "crop": [
+    480,
+    1740,
+    520
+   ],
+   "crop_file": "crops/w57_3.jpg"
+  },
+  {
+   "name": "브라운 탑핸들 백",
+   "crop": [
+    920,
+    1040,
+    400
+   ],
+   "crop_file": "crops/w57_4.jpg"
+  }
+ ]
+}

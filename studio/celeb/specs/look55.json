@@ -1,0 +1,41 @@
+{
+ "episode": "55",
+ "items": [
+  {
+   "name": "퍼 칼라 그레이 재킷",
+   "crop": [
+    520,
+    330,
+    760
+   ],
+   "crop_file": "crops/m55_1.jpg"
+  },
+  {
+   "name": "네이비 와이드 팬츠",
+   "crop": [
+    480,
+    1200,
+    820
+   ],
+   "crop_file": "crops/m55_2.jpg"
+  },
+  {
+   "name": "버건디 숄더백",
+   "crop": [
+    790,
+    590,
+    440
+   ],
+   "crop_file": "crops/m55_3.jpg"
+  },
+  {
+   "name": "하늘색 셔츠 레이어드",
+   "crop": [
+    540,
+    700,
+    460
+   ],
+   "crop_file": "crops/m55_4.jpg"
+  }
+ ]
+}

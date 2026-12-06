@@ -40,9 +40,15 @@ def tile(img, label, sub='', warn=False):
 def crop_from_spec(look_img, spec_items, name):
     if not spec_items: return look_img
     names = [it['name'] for it in spec_items]
+    key = name.split(' · ')[0].strip()
+    if key in names: return _crop(look_img, spec_items[names.index(key)])
     m = difflib.get_close_matches(name, names, n=1, cutoff=0.2)
     it = spec_items[names.index(m[0])] if m else None
     if not it or 'crop' not in it: return look_img
+    return _crop(look_img, it)
+
+def _crop(look_img, it):
+    if 'crop' not in it: return look_img
     cx, cy, s = it['crop']; h = s // 2
     return look_img.crop((max(0, cx - h), max(0, cy - h), min(look_img.width, cx + h), min(look_img.height, cy + h)))
 
@@ -67,7 +73,7 @@ def main_look(data, lid, out, spec):
     for w in L.get('with', []):
         if not w.get('p'):   # 4점 이상 상품이 없어 비운 칸
             rows.append([tile(crop_from_spec(look, items, w.get('role', '')), '룩: ' + w.get('role', '')[:14], '(비운 칸)')]); continue
-        rows.append([tile(crop_from_spec(look, items, w['p'].get('name', '')), '룩: ' + w.get('role', '')[:14], '← 이것과 비교'), get(w['p'], '함께')])
+        rows.append([tile(crop_from_spec(look, items, w.get('role') or w['p'].get('name', '')), '룩: ' + w.get('role', '')[:14], '← 이것과 비교'), get(w['p'], '함께')])
     W = max(len(r) for r in rows) * (CELL + 10) + 10
     H = len(rows) * (CELL + 80) + 10
     sheet = Image.new('RGB', (W, H), '#f2f2f2')

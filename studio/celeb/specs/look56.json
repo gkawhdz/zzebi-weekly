@@ -1,0 +1,32 @@
+{
+ "episode": "56",
+ "items": [
+  {
+   "name": "화이트 퍼 재킷",
+   "crop": [
+    560,
+    480,
+    900
+   ],
+   "crop_file": "crops/w56_1.jpg"
+  },
+  {
+   "name": "브라운 니트 롱스커트",
+   "crop": [
+    560,
+    1250,
+    720
+   ],
+   "crop_file": "crops/w56_2.jpg"
+  },
+  {
+   "name": "블랙 숄더백",
+   "crop": [
+    410,
+    720,
+    460
+   ],
+   "crop_file": "crops/w56_3.jpg"
+  }
+ ]
+}

@@ -14,7 +14,7 @@
 DATA_DIR 구성: meta.json, look_<id>.json, market.json, img/<id>.jpg, i18n.json({"한국어 문구":{"en":..,"zh":..}})
 링크 형식: https://zzebi-st.github.io/r/<slug>/#k=<KEY>  (키는 # 뒤라 서버·저장소에 남지 않음)
 """
-import sys, os, json, re, html, base64, io, glob, secrets, tarfile
+import urllib.parse, sys, os, json, re, html, base64, io, glob, secrets, tarfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HANGUL = re.compile(r'[가-힣]')
@@ -185,8 +185,14 @@ def render_look(L, n, T, data_dir, eager):
             if p.get('match'): h.append(f'        <span class="mt">{T("사진 일치")} {esc(str(p["match"]))}/5</span>')
             h.append(f'        {price(p, T)}</a>')
         h.append('    </div>')
+    # v3.7 · 빈 칸 검색 칩 (2026-12-07): 비운 아이템을 29CM 검색으로 바로 열어, 직접 비교해 고를 수 있게
+    qs = [c['h'] for c in L.get('cores', []) if not all(c['tiers'].get(k) for k in ('lux', 'mid', 'value'))]
+    qs += [(w.get('role') or '').split(' · ')[0].strip() for w in L.get('with', []) if not w.get('p')]
+    qs = [q for i, q in enumerate(qs) if q and q not in qs[:i]]
+    chips = ''.join(f'<a class="gq" {A("https://search.29cm.co.kr/?keyword=" + urllib.parse.quote(q))}>{T(q)}<span aria-hidden="true">↗</span></a>' for q in qs)
     if L.get('note'):   # v3.1: 비워 둔 칸 안내 카드
-        h.append(f'    <aside class="gap"><b class="gap-h">{T("비워 둔 칸")}</b><p class="note-m">{T(L["note"])}</p></aside>')
+        h.append(f'    <aside class="gap"><b class="gap-h">{T("비워 둔 칸")}</b><p class="note-m">{T(L["note"])}</p>'
+                 + (f'<p class="gq-h">{T("직접 찾아보기")} <span>{T("비운 칸을 29CM 검색으로 바로 열어요")}</span></p><div class="gq-w">{chips}</div>' if chips else '') + '</aside>')
     h.append('  </section>')
     return '\n'.join(h)
 
@@ -282,6 +288,14 @@ html[lang="zh-CN"] body{word-break:normal;line-break:strict;font-family:"PingFan
 .gap{margin:14px 0 0;padding:12px 14px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface)}
 .gap-h{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
 .gap .note-m{margin:0;padding:0;border:0;background:none;box-shadow:none}
+/* v3.7 · 빈 칸 검색 칩 (2026-12-07) */
+.gq-h{margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--ink)}
+.gq-h span{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
+.gq-w{display:flex;flex-wrap:wrap;gap:6px}
+.gq{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:5px 11px;border-radius:999px;border:1.5px solid #007A7A;color:#007A7A;background:transparent;font-size:13px;font-weight:600;text-decoration:none;max-width:100%}
+.gq span{font-size:11px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gq{border-color:#3FC9C9;color:#5FD6D6}}
+:root[data-theme="dark"] .gq{border-color:#3FC9C9;color:#5FD6D6}
 '''
 
 JS = r'''

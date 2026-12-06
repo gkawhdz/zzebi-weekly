@@ -1,0 +1,41 @@
+{
+ "episode": "58",
+ "items": [
+  {
+   "name": "붉은 레더 코트",
+   "crop": [
+    500,
+    700,
+    900
+   ],
+   "crop_file": "crops/w58_1.jpg"
+  },
+  {
+   "name": "청바지",
+   "crop": [
+    480,
+    1350,
+    600
+   ],
+   "crop_file": "crops/w58_2.jpg"
+  },
+  {
+   "name": "화이트 스니커즈",
+   "crop": [
+    580,
+    1700,
+    380
+   ],
+   "crop_file": "crops/w58_3.jpg"
+  },
+  {
+   "name": "블랙 백팩",
+   "crop": [
+    140,
+    470,
+    320
+   ],
+   "crop_file": "crops/w58_4.jpg"
+  }
+ ]
+}
