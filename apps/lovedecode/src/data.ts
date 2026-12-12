@@ -358,6 +358,11 @@ export const POSTS = [
   { ep: 'ep31', title: 'ISTP의 연애, 위기에 드러나는 진심' },
   { ep: 'ep32', title: 'ISFP의 연애, 감각으로 건네는 마음' },
   { ep: 'ep33', title: 'INFP의 연애, 이상과 현실 사이' },
+  { ep: 'ep34', title: 'INTP의 연애, 질문으로 다가오는 사람' },
+  { ep: 'ep35', title: 'ESTP의 연애, 지금 이 순간에 거는 사람' },
+  { ep: 'ep36', title: 'ESFP의 연애, 오늘을 축제로 만드는 사람' },
+  { ep: 'ep37', title: 'ENFP의 연애, 설렘 뒤에 숨은 진심' },
+  { ep: 'ep38', title: 'ENTP의 연애, 장난 속에 숨긴 진지함' },
 ];
 export const FREE_COUNT = 3;
 export const SLIDES_PER_POST = 10;
