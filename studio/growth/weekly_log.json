@@ -1,5 +1,264 @@
 [
  {
+  "week_start": "2026-12-07",
+  "week_end": "2026-12-13",
+  "reported_at": "2026-12-14T09:00+09:00",
+  "source": "Metricool blogId 7607527 (Python 집계, 게시 시각 UTC→KST, 12/14 08:45 수집). 전주(11/30~12/6) 값도 이번에 다시 수집해 재계산. 12/13 릴스는 하루치라 수치가 작음",
+  "core": {
+   "reels": 12,
+   "reels_planned": 12,
+   "missing": "없음(인스타 12/12 전량)",
+   "avg_saves_per_reel": 0.083,
+   "saves_total": 1,
+   "prev_avg_saves_per_reel": 0.0,
+   "prev_saves_total": 0,
+   "followers_end": 91,
+   "followers_end_note": "12/12 기준(12/13 값 미집계)",
+   "followers_net": -2,
+   "prev_followers_net": 3,
+   "prev_followers_note": "11/29 90 → 12/6 93 (지난 보고 +2는 12/5 기준이라 정정)",
+   "reel_reach_total": 953,
+   "prev_reel_reach_total": 767,
+   "reel_views": 1055,
+   "prev_reel_views": 823,
+   "avg_reach_per_reel": 79.4,
+   "prev_avg_reach_per_reel": 76.7,
+   "median_reach_per_reel": 78.5,
+   "prev_median_reach_per_reel": 82.0,
+   "account_reach_6d": [
+    1190,
+    874
+   ],
+   "save_rate_pct": 0.105,
+   "prev_save_rate_pct": 0.0,
+   "share_rate_pct": 0.0,
+   "prev_share_rate_pct": 0.0,
+   "view_rate_3s_pct": 19.1,
+   "prev_view_rate_3s_pct": 13.9,
+   "avg_watch_sec": 2.58,
+   "prev_avg_watch_sec": 2.14,
+   "likes_total": [
+    2,
+    1
+   ],
+   "comments_note": "릴스마다 댓글 1개(자체 첫 댓글로 추정)",
+   "follows_per_post": "릴스별 팔로우 데이터 없음(Metricool 미제공)"
+  },
+  "series": {
+   "trend": {
+    "n": 7,
+    "avg_saves": 0.143,
+    "avg_views": 102.0,
+    "avg_reach": 91.1,
+    "save_rate": 0.157,
+    "vr3s": 21.4,
+    "awt": 2.83,
+    "prev": {
+     "n": 6,
+     "avg_saves": 0.0,
+     "avg_views": 79.2,
+     "avg_reach": 74.0,
+     "save_rate": 0.0,
+     "vr3s": 15.0,
+     "awt": 2.19
+    }
+   },
+   "celeb": {
+    "n": 5,
+    "avg_saves": 0.0,
+    "avg_views": 68.2,
+    "avg_reach": 63.0,
+    "save_rate": 0.0,
+    "vr3s": 15.9,
+    "awt": 2.23,
+    "prev": {
+     "n": 4,
+     "avg_saves": 0.0,
+     "avg_views": 87.0,
+     "avg_reach": 80.8,
+     "save_rate": 0.0,
+     "vr3s": 12.3,
+     "awt": 2.07
+    }
+   }
+  },
+  "pillars": {
+   "1_celeb": {
+    "n": 5,
+    "avg_saves": 0.0,
+    "avg_views": 68.2,
+    "avg_reach": 63.0,
+    "save_rate": 0.0,
+    "vr3s": 15.9,
+    "awt": 2.23
+   },
+   "2_situation_body": {
+    "n": 3,
+    "avg_saves": 0.333,
+    "avg_views": 85.7,
+    "avg_reach": 75.0,
+    "save_rate": 0.444,
+    "vr3s": 19.5,
+    "awt": 2.84,
+    "titles": [
+     "긴 치마엔 짧은 부츠 출근룩",
+     "니트 팬츠 출근룩",
+     "연말엔 패턴 니트"
+    ]
+   },
+   "3_kkuankku_trend": {
+    "n": 4,
+    "avg_saves": 0.0,
+    "avg_views": 114.2,
+    "avg_reach": 103.2,
+    "save_rate": 0.0,
+    "vr3s": 22.9,
+    "awt": 2.82,
+    "titles": [
+     "얼룩무늬 바지",
+     "가죽 롱스커트",
+     "배럴 진+앵클부츠",
+     "브라운 스니커즈"
+    ]
+   },
+   "4_hotdeal": {
+    "n": 0
+   }
+  },
+  "slots": {
+   "10:00": {
+    "n": 7,
+    "avg_saves": 0.143,
+    "avg_views": 102.0,
+    "avg_reach": 91.1,
+    "save_rate": 0.157,
+    "vr3s": 21.4,
+    "awt": 2.83
+   },
+   "18:00": {
+    "n": 5,
+    "avg_saves": 0.0,
+    "avg_views": 68.2,
+    "avg_reach": 63.0,
+    "save_rate": 0.0,
+    "vr3s": 15.9,
+    "awt": 2.23
+   }
+  },
+  "top3": [
+   {
+    "title": "긴 치마엔 짧은 부츠, 울 롱스커트 출근룩",
+    "at": "12/07 10:04",
+    "views": 165,
+    "reach": 138,
+    "saves": 1,
+    "vr3s": 37.4,
+    "awt": 4.352,
+    "url": "https://www.instagram.com/reel/DgoNIPPuOVm/"
+   },
+   {
+    "title": "청바지 대신 가죽 롱스커트",
+    "at": "12/10 10:05",
+    "views": 123,
+    "reach": 114,
+    "saves": 0,
+    "vr3s": 27.2,
+    "awt": 3.52,
+    "url": "https://www.instagram.com/reel/Dgv7h7xAx2i/"
+   },
+   {
+    "title": "셀럽 #63 박지훈 다크 베이지 패딩(판매량 450%)",
+    "at": "12/11 18:09",
+    "views": 132,
+    "reach": 121,
+    "saves": 0,
+    "vr3s": 26.7,
+    "awt": 2.713,
+    "url": "https://www.instagram.com/reel/DgzXmfmsagr/"
+   }
+  ],
+  "bottom3": [
+   {
+    "title": "니트 팬츠, 블레이저면 출근룩",
+    "at": "12/08 10:02",
+    "views": 41,
+    "reach": 40,
+    "saves": 0,
+    "vr3s": 7.7,
+    "awt": 1.739,
+    "url": "https://www.instagram.com/reel/DgqxudMAQR9/"
+   },
+   {
+    "title": "셀럽 #60 고윤정 니트 카디건",
+    "at": "12/08 18:07",
+    "views": 32,
+    "reach": 31,
+    "saves": 0,
+    "vr3s": 9.7,
+    "awt": 1.913,
+    "url": "https://www.instagram.com/reel/DgrpEbGBTsI/"
+   },
+   {
+    "title": "셀럽 #62 키키 수이 핑크 셋업",
+    "at": "12/10 18:10",
+    "views": 39,
+    "reach": 39,
+    "saves": 0,
+    "vr3s": 12.8,
+    "awt": 2.101,
+    "url": "https://www.instagram.com/reel/Dgwy6MCtSii/"
+   }
+  ],
+  "last_experiment": {
+   "name": "Trend A 첫 화면·캡션 첫 줄을 '내 체형·상황 고민형'으로 (12/7 제안)",
+   "result": "미적용 — 판정 불가",
+   "detail": "이번 주 Trend 7편 모두 'A 대신 B' 트렌드형 제목 유지(체형 고민형 0편). 참고: 상황형(출근·연말) 3편 3초 19.5% vs 아이템형 4편 22.9%로 이번 주엔 차이 작음"
+  },
+  "experiment_proposal": {
+   "team": "celeb",
+   "hypothesis": "셀럽 스냅 첫 줄 훅을 '포인트 3개' 설명형에서 '결과 숫자형'(판매량·품절·검색량 등 기사에 나온 실제 숫자)으로 바꾸면 3초 시청 비율과 도달이 오른다",
+   "change": "12/14~12/18 셀럽 5편의 캡션 첫 줄과 영상 첫 화면 문구 '내용만' 숫자형으로(출처 기사에 숫자 없으면 그날은 기존 방식). 디자인·글자 크기·배치·시간 그대로",
+   "metric": "셀럽 3초 시청 15.9%→22%+, 편당 도달 63→90+, 저장 0→0.2+",
+   "evidence": "#63 박지훈('판매량 450% 늘어난 패딩') 3초 26.7%·도달 121 vs 같은 주 다른 셀럽 4편 평균 13.2%·48.5. 단 1편 비교라 주제(패딩)·남성 셀럽 영향일 수 있음(추정)"
+  },
+  "time_change": "유지 — 2주 연속 최약 슬롯 조건 미충족(18시 저장 0이지만 전주는 두 슬롯 모두 0). Metricool 최적 시간: 인스타 평일 10시 최고·18시 2위(화·수·목 18시 4,788~5,078)로 현재 슬롯과 일치",
+  "revamp_effect": {
+   "note": "판정 대상 주 아님(11/30·12/7 판정 완료). 12/7 '되돌릴까요?' 질문 답 대기 — 변경 없음",
+   "ref": "이번 주 편당 저장 0.083(개편 전 0.053), 편당 도달 79.4(개편 전 211.8)"
+  },
+  "exposure_check": {
+   "exposure_shrink_signal": false,
+   "note": "팔로워 순증 +3→-2로 줄었으나 편당 도달 76.7→79.4(+3.5%)·계정 도달(6일) 874→1,190(+36%)로 늘어 규칙상 신호 아님"
+  },
+  "production": {
+   "instagram": "12/12",
+   "tiktok": "4/7 (12/7·9·11·13, 2룩 합본 62초)",
+   "youtube": "신규 0/7"
+  },
+  "monetization": {
+   "stage": 1,
+   "followers": 91,
+   "to_next": 4909,
+   "avg_net_recent_4w": "+1, -1, +3, -2 (평균 +0.25)",
+   "eta": "현재 추세로는 도달 불가"
+  },
+  "tiktok": {
+   "videos": 4,
+   "views": 410,
+   "prev_videos": 1,
+   "prev_views": 120,
+   "likes": 1,
+   "followers": "4→4"
+  },
+  "youtube": {
+   "videos": 0,
+   "channel_views_note": "12/7~12/10 일별 1~2회(합 6), 12/11~13 미집계",
+   "prev_channel_views": 269,
+   "subscribers": "8→8"
+  },
+  "status_board": "상황판 아티팩트 쓰기 실패(접근 불가) — 기록 생략"
+ },
+ {
   "week_start": "2026-11-30",
   "week_end": "2026-12-06",
   "reported_at": "2026-12-07T09:00+09:00",
