@@ -1,0 +1,37 @@
+{
+ "episode": "61",
+ "items": [
+  {
+   "name": "블랙 재킷",
+   "crop": [
+    560,
+    450,
+    720
+   ],
+   "crop_file": "crops/w61_1.jpg"
+  },
+  {
+   "name": "그레이 코듀로이 팬츠",
+   "crop": [
+    540,
+    950,
+    420
+   ],
+   "crop_file": "crops/w61_2.jpg"
+  },
+  {
+   "name": "화이트 셔츠",
+   "crop": [
+    540,
+    230,
+    330
+   ],
+   "crop_file": "crops/w61_3.jpg"
+  },
+  {
+   "name": "흰 스니커즈",
+   "crop_file": "crops/w61_4.jpg",
+   "note": "룩 사진 밖(릴스 다른 장면)에서 잘라 냄"
+  }
+ ]
+}

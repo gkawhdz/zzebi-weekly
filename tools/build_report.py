@@ -142,6 +142,20 @@ def render_look(L, n, T, data_dir, eager):
         rows.append(f'<li><span class="imap-n">{T(nm)}</span><span class="imap-c"><i class="{"on" if w.get("p") else "off"}">{T("함께 입기")}</i></span></li>')
     if rows:
         h.append(f'        <div class="imap"><p class="imap-h">{T("아이템 지도")} <span>{T("색 칸 = 찾음 · 점선 = 비움")}</span></p><ul>' + ''.join(rows) + '</ul></div>')
+    # v3.8 · 룩 따라 입기 최저 합계 (2026-12-14): 찾은 아이템마다 가장 싼 칸을 골라 합친 금액 — '이 룩 전체를 얼마에 따라 입을 수 있나'를 한 줄로
+    bl = []
+    for c in L.get('cores', []):
+        cs = [(k, c['tiers'][k]) for k in ('value', 'mid', 'lux') if c['tiers'].get(k) and int(c['tiers'][k].get('won') or 0) > 0]
+        if cs:
+            k, p = min(cs, key=lambda x: int(x[1]['won'])); bl.append((c['h'], TIER_TAG[k], int(p['won'])))
+    for w in L.get('with', []):
+        p = w.get('p')
+        if p and int(p.get('won') or 0) > 0: bl.append(((w.get('role') or '').split(' · ')[0].strip(), '함께 입기', int(p['won'])))
+    if len(bl) >= 2:
+        tot = sum(x[2] for x in bl)
+        li = ''.join(f'<li><span class="bt-n">{T(nm)}</span><span class="bt-t">{T(tg)}</span><span class="won" data-won="{w}" data-ap="0" data-fr="0">{esc(won_ko(w))}</span></li>' for nm, tg, w in bl)
+        h.append(f'        <div class="btot"><p class="btot-h"><span>{T("따라 입기 최저 합계")}</span><b class="won" data-won="{tot}" data-ap="0" data-fr="0">{esc(won_ko(tot))}</b></p>'
+                 f'<p class="btot-s">{T("찾은 아이템마다 가장 싼 칸을 골라 더했어요")} · {len(bl)}{T("개")}</p><ul>{li}</ul></div>')
     h += ['      </div>', '    </div>']
     marks = ['①', '②', '③']
     cores = [c for c in L.get('cores', []) if any(c['tiers'].get(k) for k in ('lux', 'mid', 'value'))]   # 빈 코어는 번호에서 제외
@@ -237,7 +251,7 @@ EXTRA_CSS = '''
 .pl-d[style*="left:2%"] b,.pl-d[style*="left:3%"] b{left:-2px;transform:none}
 .imap{margin:12px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .imap-h{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--brand-ink)}
-.imap-h span{font-weight:500;letter-spacing:0;color:var(--ink);opacity:.7;margin-left:4px}
+.imap-h > span{font-weight:500;letter-spacing:0;color:var(--ink);opacity:.78;margin-left:4px}
 .imap ul{list-style:none;margin:0;padding:0}
 .imap li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed var(--line)}
 .imap li:first-child{border-top:0}
@@ -246,6 +260,16 @@ EXTRA_CSS = '''
 .imap-c i{font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;white-space:nowrap}
 .imap-c i.on{background:#007A7A;color:#fff}
 .imap-c i.off{border:1px dashed currentColor;color:var(--muted);padding:3px 6px;text-decoration:line-through}
+.btot{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid #007A7A}
+.btot-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;flex-wrap:wrap}
+.btot-h span{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--brand-ink)}
+.btot-h b{font-size:22px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.btot-s{margin:2px 0 8px;font-size:11.5px;color:var(--ink);opacity:.75}
+.btot ul{list-style:none;margin:0;padding:8px 0 0;border-top:1px dashed var(--line);display:grid;gap:4px}
+.btot li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:baseline;font-size:12.5px}
+.btot .bt-n{overflow-wrap:anywhere;word-break:keep-all}
+.btot .bt-t{font-size:10.5px;font-weight:800;color:var(--brand-ink);white-space:nowrap}
+.btot li .won{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .jump{margin:4px 0 18px}
 .jump-h{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--brand-ink)}
 .jump-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}

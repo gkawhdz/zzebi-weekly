@@ -1,0 +1,46 @@
+{
+ "episode": "60",
+ "items": [
+  {
+   "name": "네이비·버건디 니트 카디건",
+   "crop": [
+    480,
+    560,
+    800
+   ],
+   "crop_file": "crops/w60_1.jpg"
+  },
+  {
+   "name": "진청 데님",
+   "crop": [
+    500,
+    900,
+    500
+   ],
+   "crop_file": "crops/w60_2.jpg"
+  },
+  {
+   "name": "흰 티",
+   "crop": [
+    540,
+    420,
+    350
+   ],
+   "crop_file": "crops/w60_3.jpg"
+  },
+  {
+   "name": "블랙 숄더백",
+   "crop": [
+    260,
+    560,
+    320
+   ],
+   "crop_file": "crops/w60_4.jpg"
+  },
+  {
+   "name": "브라운 워커부츠",
+   "crop_file": "crops/w60_5.jpg",
+   "note": "룩 사진 밖(릴스 다른 장면)에서 잘라 냄"
+  }
+ ]
+}

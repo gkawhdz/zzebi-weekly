@@ -1,0 +1,37 @@
+{
+ "episode": "62",
+ "items": [
+  {
+   "name": "화이트 퍼 코트",
+   "crop": [
+    560,
+    560,
+    820
+   ],
+   "crop_file": "crops/w62_1.jpg"
+  },
+  {
+   "name": "핑크 니트 셋업",
+   "crop": [
+    560,
+    780,
+    620
+   ],
+   "crop_file": "crops/w62_2.jpg"
+  },
+  {
+   "name": "흰 퀼팅 미니백",
+   "crop": [
+    250,
+    330,
+    320
+   ],
+   "crop_file": "crops/w62_3.jpg"
+  },
+  {
+   "name": "흰 운동화",
+   "crop_file": "crops/w62_4.jpg",
+   "note": "룩 사진 밖(릴스 다른 장면)에서 잘라 냄"
+  }
+ ]
+}

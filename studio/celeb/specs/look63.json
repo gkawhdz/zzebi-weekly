@@ -1,0 +1,46 @@
+{
+ "episode": "63",
+ "items": [
+  {
+   "name": "다크 베이지 후드 다운",
+   "crop": [
+    560,
+    460,
+    760
+   ],
+   "crop_file": "crops/m63_1.jpg"
+  },
+  {
+   "name": "블랙 와이드 팬츠",
+   "crop": [
+    560,
+    1020,
+    320
+   ],
+   "crop_file": "crops/m63_2.jpg"
+  },
+  {
+   "name": "흰 티",
+   "crop": [
+    560,
+    330,
+    300
+   ],
+   "crop_file": "crops/m63_3.jpg"
+  },
+  {
+   "name": "블랙 백팩",
+   "crop": [
+    850,
+    380,
+    380
+   ],
+   "crop_file": "crops/m63_4.jpg"
+  },
+  {
+   "name": "흰 스니커즈",
+   "crop_file": "crops/m63_5.jpg",
+   "note": "룩 사진 밖(릴스 다른 장면)에서 잘라 냄"
+  }
+ ]
+}
