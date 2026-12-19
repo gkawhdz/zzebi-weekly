@@ -363,6 +363,11 @@ export const POSTS = [
   { ep: 'ep36', title: 'ESFP의 연애, 오늘을 축제로 만드는 사람' },
   { ep: 'ep37', title: 'ENFP의 연애, 설렘 뒤에 숨은 진심' },
   { ep: 'ep38', title: 'ENTP의 연애, 장난 속에 숨긴 진지함' },
+  { ep: 'ep39', title: 'ESTJ의 연애, 책임으로 말하는 사랑' },
+  { ep: 'ep40', title: 'ESFJ의 연애, 모두의 온도를 맞추는 사람' },
+  { ep: 'ep41', title: 'ENFJ의 연애, 상대의 가능성을 먼저 보는 사람' },
+  { ep: 'ep42', title: 'ENTJ의 연애, 함께 갈 방향을 그리는 사람' },
+  { ep: 'ep43', title: 'ISTJ가 안정형일 때 보이는 신호' },
 ];
 export const FREE_COUNT = 3;
 export const SLIDES_PER_POST = 10;

@@ -1,237 +1,267 @@
 {
- "queue": [
-  {
-   "ep": "03",
-   "title": "쎄한가? 나르시시즘 분별법",
-   "dir": "lovedecode101/queue/ep03",
-   "sent": "2026-11-05"
-  },
-  {
-   "ep": "04",
-   "title": "가스라이팅 초기에 잡는 법",
-   "dir": "lovedecode101/queue/ep04",
-   "sent": null
-  },
-  {
-   "ep": "05",
-   "title": "불안형이 사랑하는 세 가지 방식",
-   "dir": "lovedecode101/queue/ep05",
-   "sent": null
-  },
-  {
-   "ep": "06",
-   "title": "'혼자가 좋아'의 함정",
-   "dir": "lovedecode101/queue/ep06",
-   "sent": null
-  },
-  {
-   "ep": "07",
-   "title": "안정형이 지루해 보이는 이유",
-   "dir": "lovedecode101/queue/ep07",
-   "sent": null
-  },
-  {
-   "ep": "08",
-   "title": "돌봄에 지친 연인, 돌아오게 하는 법",
-   "dir": "lovedecode101/queue/ep08",
-   "sent": null
-  },
-  {
-   "ep": "09",
-   "title": "우아한 안정형 되는 법",
-   "dir": "lovedecode101/queue/ep09",
-   "sent": null
-  },
-  {
-   "ep": "10",
-   "title": "진지한 연애, 구식일까",
-   "dir": "lovedecode101/queue/ep10",
-   "sent": null
-  },
-  {
-   "ep": "11",
-   "title": "방어기제 세련되게 바꾸는 법",
-   "dir": "lovedecode101/queue/ep11",
-   "sent": null
-  },
-  {
-   "ep": "12",
-   "title": "사랑받고 자란 사람 구분법",
-   "dir": "lovedecode101/queue/ep12",
-   "sent": null
-  },
-  {
-   "ep": "13",
-   "title": "부모와 거리두기가 필요한 신호",
-   "dir": "lovedecode101/queue/ep13",
-   "sent": null
-  },
-  {
-   "ep": "14",
-   "title": "외향형 vs 불안형 구분법",
-   "dir": "lovedecode101/queue/ep14",
-   "sent": null
-  },
-  {
-   "ep": "15",
-   "title": "회피형이 안정형으로 가는 길",
-   "dir": "lovedecode101/queue/ep15",
-   "sent": null
-  },
-  {
-   "ep": "16",
-   "title": "불안형이 안정형으로 가는 길",
-   "dir": "lovedecode101/queue/ep16",
-   "sent": null
-  },
-  {
-   "ep": "17",
-   "title": "혼란형이 안정형으로 가는 길",
-   "dir": "lovedecode101/queue/ep17",
-   "sent": null
-  },
-  {
-   "ep": "18",
-   "title": "연인을 안정형으로 만드는 대화법",
-   "dir": "lovedecode101/queue/ep18",
-   "sent": null
-  },
-  {
-   "ep": "19",
-   "title": "퀀텀점프 원리: 관계가 한 번에 바뀌는 순간",
-   "dir": "lovedecode101/queue/ep19",
-   "sent": null
-  },
-  {
-   "ep": "20",
-   "title": "5분 저널링으로 감정 정리하는 법",
-   "dir": "lovedecode101/queue/ep20",
-   "sent": null
-  },
-  {
-   "ep": "21",
-   "title": "뇌를 재구성하는 21일 프로젝트",
-   "dir": "lovedecode101/queue/ep21",
-   "sent": null
-  },
-  {
-   "ep": "22",
-   "title": "ISFP는 회피형일까? MBTI와 애착",
-   "dir": "lovedecode101/queue/ep22",
-   "sent": null
-  },
-  {
-   "ep": "23",
-   "title": "설렘의 정체, 로맨스의 실체",
-   "dir": "lovedecode101/queue/ep23",
-   "sent": null
-  },
-  {
-   "ep": "24",
-   "title": "혼란형 애착, 다가오다 밀어내는 이유",
-   "dir": "lovedecode101/queue/ep24",
-   "sent": null
-  },
-  {
-   "ep": "25",
-   "title": "안정형 연애가 잘 깨지지 않는 이유",
-   "dir": "lovedecode101/queue/ep25",
-   "sent": null
-  },
-  {
-   "ep": "26",
-   "title": "실패하지 않는 연애 공식",
-   "dir": "lovedecode101/queue/ep26",
-   "sent": null
-  },
-  {
-   "ep": "27",
-   "title": "ISTJ의 연애, 말보다 약속",
-   "dir": "lovedecode101/queue/ep27",
-   "sent": null
-  },
-  {
-   "ep": "28",
-   "title": "ISFJ의 연애, 기억으로 하는 사랑",
-   "dir": "lovedecode101/queue/ep28",
-   "sent": null
-  },
-  {
-   "ep": "29",
-   "title": "INFJ의 연애, 마음의 깊이부터",
-   "dir": "lovedecode101/queue/ep29",
-   "sent": null
-  },
-  {
-   "ep": "30",
-   "title": "INTJ의 연애, 계획 속에 숨긴 낭만",
-   "dir": "lovedecode101/queue/ep30",
-   "sent": null
-  },
-  {
-   "ep": "31",
-   "title": "ISTP의 연애, 위기에 드러나는 진심",
-   "dir": "lovedecode101/queue/ep31",
-   "sent": null
-  },
-  {
-   "ep": "32",
-   "title": "ISFP의 연애, 감각으로 건네는 마음",
-   "dir": "lovedecode101/queue/ep32",
-   "sent": null
-  },
-  {
-   "ep": "33",
-   "title": "INFP의 연애, 이상과 현실 사이",
-   "dir": "lovedecode101/queue/ep33",
-   "sent": null
-  },
-  {
-   "ep": "34",
-   "title": "INTP의 연애, 질문으로 다가오는 사람",
-   "dir": "lovedecode101/queue/ep34",
-   "sent": null
-  },
-  {
-   "ep": "35",
-   "title": "ESTP의 연애, 지금 이 순간에 거는 사람",
-   "dir": "lovedecode101/queue/ep35",
-   "sent": null
-  },
-  {
-   "ep": "36",
-   "title": "ESFP의 연애, 오늘을 축제로 만드는 사람",
-   "dir": "lovedecode101/queue/ep36",
-   "sent": null
-  },
-  {
-   "ep": "37",
-   "title": "ENFP의 연애, 설렘 뒤에 숨은 진심",
-   "dir": "lovedecode101/queue/ep37",
-   "sent": null
-  },
-  {
-   "ep": "38",
-   "title": "ENTP의 연애, 장난 속에 숨긴 진지함",
-   "dir": "lovedecode101/queue/ep38",
-   "sent": null
-  }
- ],
- "sent_log": [
-  {
-   "ep": "01",
-   "title": "회피형이 나에게 미치게 하는 법",
-   "sent": "2026-11-04"
-  },
-  {
-   "ep": "02",
-   "title": "MBTI별 회피형 공략 코드",
-   "sent": "2026-11-04"
-  },
-  {
-   "ep": "03",
-   "title": "쎄한가? 나르시시즘 분별법",
-   "sent": "2026-11-05"
-  }
- ]
+  "queue": [
+    {
+      "ep": "03",
+      "title": "쎄한가? 나르시시즘 분별법",
+      "dir": "lovedecode101/queue/ep03",
+      "sent": "2026-11-05"
+    },
+    {
+      "ep": "04",
+      "title": "가스라이팅 초기에 잡는 법",
+      "dir": "lovedecode101/queue/ep04",
+      "sent": null
+    },
+    {
+      "ep": "05",
+      "title": "불안형이 사랑하는 세 가지 방식",
+      "dir": "lovedecode101/queue/ep05",
+      "sent": null
+    },
+    {
+      "ep": "06",
+      "title": "'혼자가 좋아'의 함정",
+      "dir": "lovedecode101/queue/ep06",
+      "sent": null
+    },
+    {
+      "ep": "07",
+      "title": "안정형이 지루해 보이는 이유",
+      "dir": "lovedecode101/queue/ep07",
+      "sent": null
+    },
+    {
+      "ep": "08",
+      "title": "돌봄에 지친 연인, 돌아오게 하는 법",
+      "dir": "lovedecode101/queue/ep08",
+      "sent": null
+    },
+    {
+      "ep": "09",
+      "title": "우아한 안정형 되는 법",
+      "dir": "lovedecode101/queue/ep09",
+      "sent": null
+    },
+    {
+      "ep": "10",
+      "title": "진지한 연애, 구식일까",
+      "dir": "lovedecode101/queue/ep10",
+      "sent": null
+    },
+    {
+      "ep": "11",
+      "title": "방어기제 세련되게 바꾸는 법",
+      "dir": "lovedecode101/queue/ep11",
+      "sent": null
+    },
+    {
+      "ep": "12",
+      "title": "사랑받고 자란 사람 구분법",
+      "dir": "lovedecode101/queue/ep12",
+      "sent": null
+    },
+    {
+      "ep": "13",
+      "title": "부모와 거리두기가 필요한 신호",
+      "dir": "lovedecode101/queue/ep13",
+      "sent": null
+    },
+    {
+      "ep": "14",
+      "title": "외향형 vs 불안형 구분법",
+      "dir": "lovedecode101/queue/ep14",
+      "sent": null
+    },
+    {
+      "ep": "15",
+      "title": "회피형이 안정형으로 가는 길",
+      "dir": "lovedecode101/queue/ep15",
+      "sent": null
+    },
+    {
+      "ep": "16",
+      "title": "불안형이 안정형으로 가는 길",
+      "dir": "lovedecode101/queue/ep16",
+      "sent": null
+    },
+    {
+      "ep": "17",
+      "title": "혼란형이 안정형으로 가는 길",
+      "dir": "lovedecode101/queue/ep17",
+      "sent": null
+    },
+    {
+      "ep": "18",
+      "title": "연인을 안정형으로 만드는 대화법",
+      "dir": "lovedecode101/queue/ep18",
+      "sent": null
+    },
+    {
+      "ep": "19",
+      "title": "퀀텀점프 원리: 관계가 한 번에 바뀌는 순간",
+      "dir": "lovedecode101/queue/ep19",
+      "sent": null
+    },
+    {
+      "ep": "20",
+      "title": "5분 저널링으로 감정 정리하는 법",
+      "dir": "lovedecode101/queue/ep20",
+      "sent": null
+    },
+    {
+      "ep": "21",
+      "title": "뇌를 재구성하는 21일 프로젝트",
+      "dir": "lovedecode101/queue/ep21",
+      "sent": null
+    },
+    {
+      "ep": "22",
+      "title": "ISFP는 회피형일까? MBTI와 애착",
+      "dir": "lovedecode101/queue/ep22",
+      "sent": null
+    },
+    {
+      "ep": "23",
+      "title": "설렘의 정체, 로맨스의 실체",
+      "dir": "lovedecode101/queue/ep23",
+      "sent": null
+    },
+    {
+      "ep": "24",
+      "title": "혼란형 애착, 다가오다 밀어내는 이유",
+      "dir": "lovedecode101/queue/ep24",
+      "sent": null
+    },
+    {
+      "ep": "25",
+      "title": "안정형 연애가 잘 깨지지 않는 이유",
+      "dir": "lovedecode101/queue/ep25",
+      "sent": null
+    },
+    {
+      "ep": "26",
+      "title": "실패하지 않는 연애 공식",
+      "dir": "lovedecode101/queue/ep26",
+      "sent": null
+    },
+    {
+      "ep": "27",
+      "title": "ISTJ의 연애, 말보다 약속",
+      "dir": "lovedecode101/queue/ep27",
+      "sent": null
+    },
+    {
+      "ep": "28",
+      "title": "ISFJ의 연애, 기억으로 하는 사랑",
+      "dir": "lovedecode101/queue/ep28",
+      "sent": null
+    },
+    {
+      "ep": "29",
+      "title": "INFJ의 연애, 마음의 깊이부터",
+      "dir": "lovedecode101/queue/ep29",
+      "sent": null
+    },
+    {
+      "ep": "30",
+      "title": "INTJ의 연애, 계획 속에 숨긴 낭만",
+      "dir": "lovedecode101/queue/ep30",
+      "sent": null
+    },
+    {
+      "ep": "31",
+      "title": "ISTP의 연애, 위기에 드러나는 진심",
+      "dir": "lovedecode101/queue/ep31",
+      "sent": null
+    },
+    {
+      "ep": "32",
+      "title": "ISFP의 연애, 감각으로 건네는 마음",
+      "dir": "lovedecode101/queue/ep32",
+      "sent": null
+    },
+    {
+      "ep": "33",
+      "title": "INFP의 연애, 이상과 현실 사이",
+      "dir": "lovedecode101/queue/ep33",
+      "sent": null
+    },
+    {
+      "ep": "34",
+      "title": "INTP의 연애, 질문으로 다가오는 사람",
+      "dir": "lovedecode101/queue/ep34",
+      "sent": null
+    },
+    {
+      "ep": "35",
+      "title": "ESTP의 연애, 지금 이 순간에 거는 사람",
+      "dir": "lovedecode101/queue/ep35",
+      "sent": null
+    },
+    {
+      "ep": "36",
+      "title": "ESFP의 연애, 오늘을 축제로 만드는 사람",
+      "dir": "lovedecode101/queue/ep36",
+      "sent": null
+    },
+    {
+      "ep": "37",
+      "title": "ENFP의 연애, 설렘 뒤에 숨은 진심",
+      "dir": "lovedecode101/queue/ep37",
+      "sent": null
+    },
+    {
+      "ep": "38",
+      "title": "ENTP의 연애, 장난 속에 숨긴 진지함",
+      "dir": "lovedecode101/queue/ep38",
+      "sent": null
+    },
+    {
+      "ep": "39",
+      "title": "ESTJ의 연애, 책임으로 말하는 사랑",
+      "dir": "lovedecode101/queue/ep39",
+      "sent": null
+    },
+    {
+      "ep": "40",
+      "title": "ESFJ의 연애, 모두의 온도를 맞추는 사람",
+      "dir": "lovedecode101/queue/ep40",
+      "sent": null
+    },
+    {
+      "ep": "41",
+      "title": "ENFJ의 연애, 상대의 가능성을 먼저 보는 사람",
+      "dir": "lovedecode101/queue/ep41",
+      "sent": null
+    },
+    {
+      "ep": "42",
+      "title": "ENTJ의 연애, 함께 갈 방향을 그리는 사람",
+      "dir": "lovedecode101/queue/ep42",
+      "sent": null
+    },
+    {
+      "ep": "43",
+      "title": "ISTJ가 안정형일 때 보이는 신호",
+      "dir": "lovedecode101/queue/ep43",
+      "sent": null
+    }
+  ],
+  "sent_log": [
+    {
+      "ep": "01",
+      "title": "회피형이 나에게 미치게 하는 법",
+      "sent": "2026-11-04"
+    },
+    {
+      "ep": "02",
+      "title": "MBTI별 회피형 공략 코드",
+      "sent": "2026-11-04"
+    },
+    {
+      "ep": "03",
+      "title": "쎄한가? 나르시시즘 분별법",
+      "sent": "2026-11-05"
+    }
+  ]
 }
